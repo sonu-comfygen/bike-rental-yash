@@ -1,0 +1,124 @@
+---
+import { ArrowRight, ArrowUpRight, BadgeCheck, ClipboardCheck, Info, MessageSquareText, Navigation, Star } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Photo from '../components/ui/Photo.astro';
+import WhatsAppIcon from '../components/ui/WhatsAppIcon.astro';
+import { business, fullAddress, maps } from '../data/business';
+import { destinations } from '../data/destinations';
+import { whatsappUrl } from '../lib/enquiry';
+import { breadcrumbSchema } from '../lib/schema';
+
+const description = `${business.name} is a bike and scooty rental desk on Haridwar Road in Mayakund, Rishikesh. By appointment, with help arranging rafting and camping.`;
+const expect = [
+  { icon: MessageSquareText, title: 'An Answer First', text: 'We tell you the vehicle, the rent and the deposit. It is booked only when you agree.' },
+  { icon: ClipboardCheck, title: 'A Look Over It Together', text: 'Check brakes, lights, tyres and marks with us before you ride, and take photos.' },
+  { icon: Info, title: 'Plain Answers', text: 'If something on this site is not settled, it says so. Ask, and get it in writing.' },
+  { icon: BadgeCheck, title: 'Named Operators', text: 'Rafting and camping are run by their operators. You can ask us who they are.' },
+];
+const services = [
+  { href: '/bike-rentals', title: 'Bike Rentals', text: 'Geared bikes for the hills', photo: 'himalayan' },
+  { href: '/scooty-rentals', title: 'Scooty Rentals', text: 'Easy automatics for town', photo: 'activa' },
+  { href: '/adventure/river-rafting', title: 'River Rafting', text: 'Help arranging a trip', photo: 'rafting-2' },
+  { href: '/adventure/camping', title: 'Camping', text: 'A night by the Ganga', photo: 'camping' },
+] as const;
+const stops = destinations.filter((d) => ['Triveni Ghat', 'Ram Jhula', 'Shivpuri', 'The road to Devprayag'].includes(d.name));
+const label = (name: string) => name.replace('The road to ', '');
+---
+<Layout title="About Our Bike Rental Desk in Rishikesh" description={description} image="about" schema={[breadcrumbSchema(Astro.site!, [{ label: 'Home', href: '/' }, { label: 'About us', href: '/about' }])]}>
+  <PageHero title="The desk on Haridwar Road" lead={`${business.name} rents bikes and scooties in Rishikesh, and helps you arrange rafting and camping on the Ganga.`} photo="about" crumbs={[{ label: 'Home', href: '/' }, { label: 'About us' }]}>
+    <a href="/contact#enquiry" class="btn btn-primary">Book Your Ride<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></a>
+    <a href={maps.directions} target="_blank" rel="noopener" class="btn btn-ghost-dark"><Navigation size={18} stroke-width={1.75} aria-hidden="true" />Get Directions</a>
+  </PageHero>
+
+  <section class="section wrap grid items-center gap-8 lg:grid-cols-2 lg:gap-14" aria-labelledby="story-title">
+    <div class="aspect-[16/10] overflow-hidden rounded-[16px] bg-sand" data-reveal="clip"><Photo name="ganga-road" sizes="(min-width: 1024px) 640px, 100vw" class="drift h-full w-full object-cover" /></div>
+    <div>
+      <h2 id="story-title" class="display d2">The Highway Outside Is the One You Came to Ride</h2>
+      <p class="mt-4">We are in Mayakund, where Haridwar Road is also NH 7. Follow it upstream and it climbs out of town with the Ganga beside it, past the raft put-ins at Shivpuri and on to Devprayag.</p>
+      <p class="mt-4">Tell us your dates, come and collect a bike or a scooty, and go and see it for yourself. We work by appointment, so message or call before you come.</p>
+      <p class="mt-4 text-ink-2">On Google we are listed as {business.googleName}.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="expect-title">
+    <h2 id="expect-title" class="display d2">What You Can Expect From Us</h2>
+    <ul class="mt-6 grid gap-x-0 gap-y-7 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+      {expect.map((e) => (
+        <li class="flex gap-4 border-ink/15 lg:flex-col lg:items-center lg:gap-3 lg:border-l lg:px-6 lg:text-center lg:first:border-l-0 sm:max-lg:pr-6">
+          <e.icon size={36} stroke-width={1.75} class="flex-none text-amber" aria-hidden="true" />
+          <div><h3 class="display d3">{e.title}</h3><p class="mt-1 text-[.9375rem] text-ink-2">{e.text}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="services-title">
+    <h2 id="services-title" class="display d2">What We Help With</h2>
+    <p class="mt-1 text-ink-2">Photos show the model or the place, not our own vehicles.</p>
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-group>
+      {services.map((s) => (
+        <li>
+          <a href={s.href} class="tile h-[210px] sm:h-[260px]">
+            <Photo name={s.photo} sizes="(min-width: 1024px) 310px, 50vw" alt="" class="h-full w-full object-cover" />
+            <span class="veil">
+              <span class="min-w-0"><span class="display d3 block">{s.title}</span><span class="block text-sm max-sm:hidden">{s.text}</span></span>
+              <span class="grid size-8 flex-none place-items-center rounded-full bg-amber text-ink"><ArrowRight size={18} stroke-width={1.75} class="go" aria-hidden="true" /></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap" aria-labelledby="rating-title">
+    <div class="grid overflow-hidden rounded-[16px] bg-pine-900 text-ivory md:grid-cols-[1.1fr_1fr]">
+      <div class="self-center p-6 sm:p-10 lg:p-14">
+        <h2 id="rating-title" class="flex items-center gap-3"><Star size={44} stroke-width={1.75} class="flex-none text-amber" aria-hidden="true" /><span class="display text-6xl">{business.google.rating}</span><span class="text-lg font-semibold leading-snug">out of 5 from<br />{business.google.reviewCount} Google reviews</span></h2>
+        <p class="mt-4 max-w-[46ch] text-ivory-2">That was the score on {business.google.checkedOn}. It is a small number of reviews, so read them yourself.</p>
+        <a href={business.google.url} target="_blank" rel="noopener" class="btn btn-ghost-dark mt-6">Read the Reviews on Google<ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" /></a>
+      </div>
+      <div class="h-[240px] overflow-hidden md:h-auto md:min-h-[320px]"><Photo name="triveni-ghat" sizes="(min-width: 768px) 50vw, 100vw" class="h-full w-full object-cover" /></div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="where-title">
+    <div class="flex flex-wrap items-end justify-between gap-x-6">
+      <div>
+        <h2 id="where-title" class="display d2">Start Here, Then Pick a Road</h2>
+        <p class="mt-1 text-ink-2">{fullAddress}</p>
+      </div>
+      <a href="/contact" class="inline-flex min-h-11 items-center gap-2 font-semibold text-rust hover:underline">Contact Details<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></a>
+    </div>
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-group>
+      {stops.map((d) => (
+        <li>
+          <a href={maps.routeTo(d.mapsQuery)} target="_blank" rel="noopener" class="tile h-[210px] sm:h-[260px]">
+            <Photo name={d.photo} sizes="(min-width: 1024px) 310px, 50vw" class="h-full w-full object-cover" />
+            <span class="veil"><span class="display d3">{label(d.name)}<span class="sr-only">, route from our desk on Google Maps</span></span><ArrowUpRight size={20} stroke-width={1.75} class="flex-none" aria-hidden="true" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="relative isolate overflow-hidden bg-pine-950 text-ivory" aria-labelledby="cta-title">
+    <div class="absolute inset-0 -z-20"><Photo name="cta" sizes="100vw" widths={[640, 960, 1440, 1920]} alt="" class="drift h-full w-full object-cover" /></div>
+    <div class="absolute inset-0 -z-10 bg-pine-950/70"></div>
+    <div class="wrap flex flex-col items-center py-14 text-center lg:py-20">
+      <h2 id="cta-title" class="display d2 slant">Got your <span class="text-amber">dates?</span></h2>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="/contact#enquiry" class="btn btn-primary">Book Your Ride<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></a>
+        <a href={whatsappUrl(`Hello ${business.name}, I'd like to ask about renting in Rishikesh.`)} target="_blank" rel="noopener" class="btn btn-ghost-dark"><WhatsAppIcon size={18} />Chat on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+<style>
+  .tile { position: relative; display: block; overflow: hidden; border-radius: var(--radius-card); background: var(--color-pine-950); color: var(--color-ivory); box-shadow: var(--shadow-card); }
+  .tile :global(img) { transition: transform .6s var(--ease-road); }
+  .tile:hover :global(img) { transform: scale(1.06); }
+  .tile :global(.go) { transition: transform .3s var(--ease-road); }
+  .tile:hover :global(.go) { transform: translateX(3px); }
+  .veil { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 14px; background: linear-gradient(to top, rgb(10 42 32 / .95), rgb(10 42 32 / .5) 35%, transparent 65%); }
+</style>

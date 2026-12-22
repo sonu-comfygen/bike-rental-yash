@@ -1,0 +1,40 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import Photo from '../components/ui/Photo.astro';
+import { photos, type Photo as PhotoData, type PhotoKey } from '../data/photos';
+
+const items = Object.entries(photos) as [PhotoKey, PhotoData][];
+---
+<Layout title="Photo credits" description="Authors, licences and sources for every photo on this site, and credit for the design process." solidHeader noindex>
+  <header class="bg-paper-2 pt-[88px]">
+    <div class="wrap py-10 lg:py-14">
+      <h1 class="display d1">Photo Credits</h1>
+      <p class="lead mt-3 max-w-[62ch]">These photographers shared their work under open licences. We resized and cropped the images to fit the site. Where we also added a plain background or brightened a photo, its title says so.</p>
+      <p class="mt-3 max-w-[70ch] text-ink-2">The pictures show Rishikesh and vehicle models, not our own fleet or desk. A few were taken elsewhere, such as the group ride in Ladakh and the bungee jump in France.</p>
+    </div>
+  </header>
+  <div class="wrap py-8 lg:py-12">
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+      {items.map(([key, p]) => (
+        <li class="card shot flex min-w-0 flex-col overflow-hidden">
+          <div class="aspect-[4/3] overflow-hidden bg-sand"><Photo name={key} sizes="(min-width: 1280px) 300px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw" widths={[320, 480, 640, 960]} /></div>
+          <h2 class="px-4 pt-4 font-semibold leading-snug [overflow-wrap:anywhere]">{p.credit.title}</h2>
+          <p class="mt-1 px-4 text-ink-2 [overflow-wrap:anywhere]">{p.credit.author}</p>
+          <p class="mt-auto flex flex-wrap gap-x-5 px-4 pb-2 pt-1 text-[.9375rem]">
+            <a href={p.credit.licenceUrl} target="_blank" rel="noopener" class="link" aria-label={`${p.credit.licence} licence for ${p.credit.title}`}>{p.credit.licence}</a>
+            <a href={p.credit.source} target="_blank" rel="noopener" class="link" aria-label={`Source of ${p.credit.title}`}>Source<ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" /></a>
+          </p>
+        </li>
+      ))}
+    </ul>
+    <section class="card mt-8 p-5 sm:p-8" aria-labelledby="design-title">
+      <h2 id="design-title" class="display d3">Design Process</h2>
+      <p class="mt-3 max-w-[60ch]">Adapted from <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener" class="font-semibold underline underline-offset-4">unslop</a> by Damir Sokolovsky (@heydamir), used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" class="font-semibold underline underline-offset-4">CC BY 4.0</a>.</p>
+    </section>
+  </div>
+</Layout>
+<style>
+  .shot :global(img) { transition: transform .6s var(--ease-road); }
+  .shot:hover :global(img) { transform: scale(1.05); }
+</style>

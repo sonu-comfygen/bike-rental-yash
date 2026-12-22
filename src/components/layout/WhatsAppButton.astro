@@ -1,0 +1,31 @@
+---
+/** Desktop: floating WhatsApp button. Phones: bottom tab bar with Home, Book, Chat and Call. */
+import { CalendarDays, House, Phone } from '@lucide/astro';
+import { business, telHref } from '../../data/business';
+import { whatsappUrl } from '../../lib/enquiry';
+import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
+interface Props { text?: string }
+const { text = `Hello ${business.name}, I'd like to ask about renting in Rishikesh.` } = Astro.props;
+const wa = whatsappUrl(text);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const tab = 'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold aria-[current]:text-rust';
+---
+<aside aria-label="Quick contact">
+  <a href={wa} target="_blank" rel="noopener" data-wa-float class="wa-float fixed bottom-6 right-6 z-40 hidden size-14 items-center justify-center rounded-full bg-pine-900 text-ivory shadow-lg ring-1 ring-ivory/25 hover:bg-pine-700 md:flex"><WhatsAppIcon size={28} /><span class="sr-only">Chat on WhatsApp</span></a>
+  <ul class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-ink/10 bg-white md:hidden" style="padding-bottom:env(safe-area-inset-bottom)">
+    <li><a href="/" class={tab} aria-current={path === '/' ? 'page' : undefined}><House size={20} stroke-width={1.75} aria-hidden="true" />Home</a></li>
+    <li><a href="/contact#enquiry" class={tab} aria-current={path === '/contact' ? 'page' : undefined}><CalendarDays size={20} stroke-width={1.75} aria-hidden="true" />Book</a></li>
+    <li><a href={wa} target="_blank" rel="noopener" class={tab} aria-label="Chat on WhatsApp"><WhatsAppIcon size={20} />Chat</a></li>
+    <li><a href={telHref} class={tab} aria-label={`Call ${business.phone.display}`}><Phone size={20} stroke-width={1.75} aria-hidden="true" />Call</a></li>
+  </ul>
+</aside>
+<style>
+  /* Stays out of the way of the first screen, then slides in. Always reachable by keyboard. */
+  .wa-float { transition: background-color .2s, opacity .3s, transform .3s var(--ease-road), visibility .3s; }
+  :global(html.js) .wa-float:not([data-shown]):not(:focus-visible) { opacity: 0; transform: translateY(16px); pointer-events: none; }
+</style>
+<script>
+  const update = () => document.querySelector('[data-wa-float]')?.toggleAttribute('data-shown', scrollY > innerHeight * 0.6);
+  addEventListener('scroll', update, { passive: true });
+  document.addEventListener('astro:page-load', update);
+</script>

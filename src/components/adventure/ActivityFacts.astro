@@ -1,0 +1,44 @@
+---
+/** White panel that overlaps the hero, like the booking bar on the homepage. Unknown facts read "Ask us". */
+import { Clock, IndianRupee, MapPin, ShieldCheck } from '@lucide/astro';
+import type { Activity } from '../../data/activities';
+import { business } from '../../data/business';
+import { whatsappUrl } from '../../lib/enquiry';
+interface Props { activity: Activity }
+const { activity: a } = Astro.props;
+const ask = (what: string) => whatsappUrl(`Hello ${business.name}, I have a question about ${a.phrase}. ${what}`);
+const facts = [
+  { icon: MapPin, label: 'Where', value: a.location, question: '' },
+  { icon: Clock, label: 'Duration', value: a.duration, question: 'How long does it take?' },
+  { icon: IndianRupee, label: 'Price', value: a.price, question: 'What does it cost?' },
+  { icon: ShieldCheck, label: 'Operator', value: a.operator, question: 'Who is the operator?' },
+];
+---
+<section aria-label="At a glance" class="relative z-10 -mt-8 lg:-mt-10">
+  <div class="wrap">
+    <ul class="card facts !rounded-[16px]">
+      {facts.map((f, i) => (
+        <li class:list={['fact', i === 0 && 'where']}>
+          <f.icon size={26} stroke-width={1.75} class="flex-none text-amber max-sm:hidden" aria-hidden="true" />
+          <div class="min-w-0">
+            <p class="text-sm text-ink-2">{f.label}</p>
+            <p class="font-semibold leading-snug">{f.value ?? <a href={ask(f.question)} target="_blank" rel="noopener" class="-my-2 inline-flex min-h-11 items-center text-rust underline underline-offset-4 hover:decoration-2">Ask us<span class="sr-only"> about the {f.label.toLowerCase()} on WhatsApp</span></a>}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px 0; }
+  .fact { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+  .fact + .fact { border-left: 1px solid rgb(30 30 30 / .12); }
+  .where { grid-column: 1 / -1; border-bottom: 1px solid rgb(30 30 30 / .12); }
+  .where + .fact { border-left: 0; }
+  @media (min-width: 640px) { .fact { padding: 16px 24px; } }
+  @media (min-width: 1024px) {
+    .facts { grid-template-columns: 1.6fr 1fr 1fr 1fr; padding: 12px 0; }
+    .where { grid-column: auto; border-bottom: 0; }
+    .where + .fact { border-left: 1px solid rgb(30 30 30 / .12); }
+  }
+</style>

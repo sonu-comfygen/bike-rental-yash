@@ -1,0 +1,57 @@
+---
+/** Large vehicle photo. Thumbnails appear only when there is more than one.  */
+import { photos, type PhotoKey } from '../../data/photos';
+import Photo from '../ui/Photo.astro';
+interface Props { names: PhotoKey[]; vehicle: string; sizes: string }
+const { names, vehicle, sizes } = Astro.props;
+---
+<div data-gallery>
+  <div class="stage card">
+    {names.map((n, i) => (
+      <div data-slide class="slide" data-on={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
+        <Photo name={n} sizes={sizes} widths={[480, 768, 1080, 1440]} eager={i === 0} class="h-full w-full object-cover" />
+      </div>
+    ))}
+  </div>
+  {names.length > 1 && (
+    <div role="group" aria-label={`Photos of the ${vehicle}`} class="mt-3 flex gap-3">
+      {names.map((n, i) => (
+        <button type="button" data-thumb class="thumb" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Show photo ${i + 1} of ${names.length}: ${photos[n].alt}`}>
+          <Photo name={n} sizes="104px" widths={[208]} alt="" class="h-full w-full object-cover" />
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+<style>
+  .stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-panel); background: var(--color-sand); }
+  @media (min-width: 1024px) { .stage { aspect-ratio: 3 / 2; } }
+  .slide { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); visibility: hidden; transition: clip-path 0s .5s, visibility 0s .5s; }
+  .slide[data-on] { z-index: 1; clip-path: inset(0); visibility: visible; transition: clip-path .5s var(--ease-road); }
+  .thumb { width: 104px; height: 72px; overflow: hidden; border-radius: var(--radius-control); border: 2px solid transparent; transition: border-color .2s; }
+  .thumb:hover { border-color: rgb(30 30 30 / .3); }
+  .thumb[aria-pressed='true'] { border-color: var(--color-amber); }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+      const slides = [...g.querySelectorAll<HTMLElement>('[data-slide]')];
+      const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+      const show = (n: number) => {
+        slides.forEach((s, i) => { s.toggleAttribute('data-on', i === n); if (i === n) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
+        thumbs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === n)));
+      };
+      thumbs.forEach((t, i) => {
+        t.onclick = () => show(i);
+        t.onkeydown = (e) => {
+          const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!step) return;
+          e.preventDefault();
+          const next = (i + step + thumbs.length) % thumbs.length;
+          thumbs[next]!.focus();
+          show(next);
+        };
+      });
+    });
+  });
+</script>

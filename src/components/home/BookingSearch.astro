@@ -1,0 +1,81 @@
+---
+/** Quick booking panel. Works as a plain GET form without JS; with JS it validates and opens the right listing. */
+import { ArrowRight, Motorbike } from '@lucide/astro';
+import Field from '../forms/Field.astro';
+const locations = [{ value: 'shop', label: 'Our shop, Mayakund' }, { value: 'other', label: 'Somewhere else, ask us' }];
+const types = [{ value: 'bike', label: 'Bike' }, { value: 'scooty', label: 'Scooty' }];
+---
+<section id="search" aria-labelledby="search-title" class="relative z-10 pt-3 md:-mt-9 md:pt-0">
+  <div class="wrap">
+    <form data-search-form action="/bike-rentals" method="get" novalidate class="panel">
+      <h2 id="search-title" class="display d3 flex items-center gap-3"><Motorbike size={30} stroke-width={1.75} aria-hidden="true" />Quick Book Your Ride</h2>
+      <div class="fields">
+        <Field class="full" id="search-type" name="type" label="Vehicle type" options={types} placeholder="Select" />
+        <Field id="search-pickupDate" name="pickupDate" label="Pickup date" type="date" />
+        <Field id="search-returnDate" name="returnDate" label="Return date" type="date" />
+        <Field id="search-pickupTime" name="pickupTime" label="Pickup time" type="time" />
+        <Field id="search-returnTime" name="returnTime" label="Return time" type="time" />
+        <Field class="full" id="search-location" name="location" label="Pickup location" options={locations} placeholder="Select location" />
+        <button type="submit" class="btn btn-primary full go">Check Availability<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .panel { padding: 16px; background: #fff; border-radius: var(--radius-panel); box-shadow: var(--shadow-panel), 0 0 0 1px rgb(30 30 30 / .06); }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; margin-top: 12px; }
+  .fields :global(.full) { grid-column: 1 / -1; }
+  /* The label sits inside the box, and the whole box is the control */
+  .fields :global(.field) { position: relative; }
+  .fields :global(.field > label) { position: absolute; left: 13px; top: 8px; z-index: 1; pointer-events: none; font-size: .8125rem; line-height: 1.3; }
+  .fields :global(.field :is(input, select)) { min-height: 60px; padding: 26px 12px 6px; line-height: 1.4; border-color: #b3b3aa; }
+  .fields :global(.field select) { padding-left: 9px; }
+  .go { min-height: 56px; white-space: nowrap; }
+  /* Narrow phones: tapping anywhere in the box opens the picker, so the small icon can go */
+  @media (max-width: 420px) {
+    .fields :global(input::-webkit-calendar-picker-indicator) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  }
+  @media (min-width: 768px) {
+    .panel { padding: 20px 24px 24px; }
+    .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .fields :global(.field) { grid-column: auto; }
+  }
+  @media (min-width: 1200px) {
+    .fields { grid-template-columns: .8fr 1.05fr 1.05fr .95fr .95fr 1.4fr auto; }
+    .fields :global(.go) { grid-column: auto; }
+    .go { min-height: 60px; }
+  }
+</style>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { validateSearch } from '../../lib/enquiry';
+  import { nowInRishikesh } from '../../lib/dates';
+  import { clearOnFix, DATE_KEYS, prefill, readForm, showErrors } from '../../scripts/form';
+
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-search-form]');
+    if (!form) return;
+    const pickup = form.elements.namedItem('pickupDate') as HTMLInputElement;
+    const ret = form.elements.namedItem('returnDate') as HTMLInputElement;
+    prefill(form, ['type', ...DATE_KEYS, 'location']);
+    const syncMin = () => {
+      pickup.min = nowInRishikesh().date;
+      ret.min = pickup.value > pickup.min ? pickup.value : pickup.min;
+    };
+    syncMin();
+    pickup.addEventListener('change', syncMin);
+
+    const check = () => validateSearch(readForm(form));
+    clearOnFix(form, () => { const r = check(); return r.ok ? {} : r.errors; });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = check();
+      showErrors(form, r.ok ? {} : r.errors);
+      if (!r.ok) return;
+      const { type, ...rest } = r.data;
+      navigate(`/${type}-rentals?${new URLSearchParams(rest)}`);
+    });
+  });
+</script>

@@ -1,0 +1,100 @@
+---
+/** Everything under the hero on /bike-rentals and /scooty-rentals. */
+import { ArrowRight, MessageCircleQuestion, Phone } from '@lucide/astro';
+import { business, telHref } from '../../data/business';
+import { rentalFaqs } from '../../data/faqs';
+import { fleetConfirmed, fleetNotice, vehicles, type VehicleType } from '../../data/vehicles';
+import { whatsappUrl } from '../../lib/enquiry';
+import type { PhotoKey } from '../../data/photos';
+import Faqs from '../ui/Faqs.astro';
+import Photo from '../ui/Photo.astro';
+import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
+import BeforeYouRent from './BeforeYouRent.astro';
+import ListingToolbar from './ListingToolbar.astro';
+import TripDates from './TripDates.astro';
+import VehicleGrid from './VehicleGrid.astro';
+interface Props {
+  type: VehicleType;
+  heading: string;
+  intro: string;
+  other: { href: string; photo: PhotoKey; title: string; text: string; link: string };
+  closing: { title: string; accent: string; text: string };
+}
+const { type, heading, intro, other, closing } = Astro.props;
+const items = vehicles.filter((v) => v.type === type);
+const noun = type === 'bike' ? 'bike' : 'scooty';
+---
+<section id="fleet" class="section">
+  <div class="wrap">
+    <TripDates />
+    <h2 class="display d2">{heading}</h2>
+    <p class="mt-1 max-w-[90ch]">{intro}</p>
+    {!fleetConfirmed && <p class="mt-1 text-[.9375rem] text-ink-2">{fleetNotice}</p>}
+    <div data-vehicle-list class="mt-6">
+      <ListingToolbar items={items} type={type} />
+      <div class="mt-5">
+        <VehicleGrid items={items}>
+          {items.length % 4 === 3 && (
+            <a href={`/contact?vehicle=any-${noun}#enquiry`} data-carry class="order-1 flex flex-col justify-between gap-6 rounded-[12px] bg-pine-900 p-4 text-ivory lg:p-6">
+              <MessageCircleQuestion size={32} stroke-width={1.5} class="flex-none text-amber" aria-hidden="true" />
+              <span><span class="display d3 block">Not Sure Which One?</span><span class="mt-1 block text-[.9375rem] leading-normal text-ivory-2">Send your dates and we will suggest one.</span></span>
+              <span class="inline-flex items-center gap-2 font-bold">Ask Us<ArrowRight size={18} stroke-width={2} class="text-amber" aria-hidden="true" /></span>
+            </a>
+          )}
+        </VehicleGrid>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-12 lg:pb-[72px]" aria-labelledby="other-title">
+  <div class="wrap">
+    <div class="band">
+      <div class="band-photo" data-reveal="wipe"><Photo name={other.photo} alt="" sizes="(min-width: 768px) 800px, 100vw" class="h-full w-full object-cover" /></div>
+      <div class="band-text">
+        <h2 id="other-title" class="display d2">{other.title}</h2>
+        <p class="mt-2 max-w-[40ch] text-ivory-2">{other.text}</p>
+        <a href={other.href} data-carry class="btn btn-primary mt-5">{other.link}<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<BeforeYouRent type={type} />
+
+<section class="section">
+  <div class="wrap grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+    <div>
+      <h2 class="display d2">Rental Questions</h2>
+      <p class="mt-1 text-ink-2">Anything else, ask us on WhatsApp.</p>
+    </div>
+    <Faqs items={rentalFaqs} />
+  </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-pine-950 text-ivory">
+  <div class="absolute inset-0 -z-20"><Photo name="cta" alt="" sizes="100vw" class="drift h-full w-full object-cover" /></div>
+  <div class="absolute inset-0 -z-10" style="background:linear-gradient(to right, rgb(10 42 32 / .92), rgb(10 42 32 / .5))"></div>
+  <div class="wrap py-16 lg:py-24">
+    <h2 class="display d2 slant">{closing.title} <span class="text-amber">{closing.accent}</span></h2>
+    <p class="lead mt-3 max-w-[46ch]">{closing.text}</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href={`/contact?vehicle=any-${noun}#enquiry`} data-carry class="btn btn-primary">Send Your Dates<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
+      <a href={whatsappUrl(`Hello ${business.name}, I'd like to rent a ${noun} in Rishikesh.`)} target="_blank" rel="noopener" class="btn btn-ghost-dark"><WhatsAppIcon size={18} />Chat on WhatsApp</a>
+      <a href={telHref} class="btn btn-ghost-dark"><Phone size={18} stroke-width={1.75} aria-hidden="true" />{business.phone.display}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .band { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-panel); background: var(--color-pine-900); color: var(--color-ivory); }
+  .band-photo { aspect-ratio: 16 / 9; overflow: hidden; }
+  .band-text { padding: 20px 20px 24px; }
+  @media (min-width: 768px) {
+    .band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 280px; }
+    .band-photo { order: 2; aspect-ratio: auto; position: relative; }
+    .band-photo :global(img) { position: absolute; inset: 0; }
+    .band-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--color-pine-900), rgb(15 61 46 / 0) 35%); }
+    /* Overlaps the photo by a hair so no light seam shows between the columns */
+    .band-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; margin-right: -3px; padding: 32px 0 32px 40px; background: var(--color-pine-900); }
+  }
+</style>

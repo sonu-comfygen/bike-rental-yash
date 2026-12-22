@@ -1,0 +1,41 @@
+---
+/** Shell for the privacy policy and terms: title, date, contents list and numbered sections. */
+import { business, telHref } from '../../data/business';
+export interface LegalSection { id: string; title: string; /** Trusted HTML written in the page file. */ body: string[]; list?: string[] }
+interface Props { title: string; lead: string; updated: string; sections: LegalSection[] }
+const { title, lead, updated, sections } = Astro.props;
+---
+<header class="bg-paper-2 pt-[88px]">
+  <div class="wrap py-10 lg:py-14">
+    <h1 class="display d1">{title}</h1>
+    <p class="lead mt-3 max-w-[62ch]">{lead}</p>
+    <p class="mt-3 text-sm text-ink-2">Last updated {updated}</p>
+  </div>
+</header>
+<div class="wrap grid gap-6 py-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-8 lg:py-12">
+  <nav aria-label="On this page" class="card p-5 lg:sticky lg:top-[112px] lg:max-h-[calc(100svh-136px)] lg:self-start lg:overflow-y-auto">
+    <h2 class="display d3">On This Page</h2>
+    <ol class="mt-2">
+      {sections.map((s) => <li><a href={`#${s.id}`} class="flex min-h-11 items-center py-1 text-[.9375rem] leading-snug underline-offset-4 hover:text-rust hover:underline">{s.title}</a></li>)}
+    </ol>
+  </nav>
+  <div class="card legal px-5 py-7 sm:p-10">
+    {sections.map((s) => (
+      <section id={s.id}>
+        <h2 class="display d3">{s.title}</h2>
+        {s.body.map((p) => <p set:html={p} />)}
+        {s.list && <ul>{s.list.map((l) => <li set:html={l} />)}</ul>}
+      </section>
+    ))}
+    <p class="border-t border-ink/15 pt-6">Questions about this page? Call <a href={telHref}>{business.phone.display}</a> or <a href="/contact">see all contact details</a>.</p>
+  </div>
+</div>
+<style>
+  .legal section { margin-bottom: 36px; }
+  .legal :is(p, ul) { max-width: 68ch; }
+  .legal section p { margin-top: 14px; }
+  .legal ul { margin-top: 14px; padding-left: 20px; list-style: disc; }
+  .legal li { margin-top: 8px; padding-left: 4px; }
+  .legal li::marker { color: var(--color-rust); }
+  .legal :global(a) { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+</style>

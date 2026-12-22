@@ -1,0 +1,59 @@
+---
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Photo from '../components/ui/Photo.astro';
+import { destinations } from '../data/destinations';
+import { maps } from '../data/business';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Destinations', href: '/destinations' }];
+---
+<Layout
+  title="Places to Visit in Rishikesh by Bike"
+  description="Ghats, bridges, a waterfall and the river road to Devprayag. Seven places to ride to from Rishikesh, each with a route from our shop."
+  image="lakshman-jhula"
+  schema={[breadcrumbSchema(Astro.site!, crumbs)]}
+>
+  <PageHero title="Explore Rishikesh" lead="Seven places to ride to, from the ghats in town to the gorge road north." photo="about" crumbs={[{ label: 'Home', href: '/' }, { label: 'Destinations' }]} />
+
+  <section class="section" aria-labelledby="places-title">
+    <div class="wrap">
+      <h2 id="places-title" class="display d2">Places to Ride To</h2>
+      <p class="mt-1 max-w-[70ch] text-ink-2">You ride to these yourself. They are not guided tours. Each link opens the route from our shop in Google Maps, so check the time and road conditions there.</p>
+      <ul class="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {destinations.map((d, i) => (
+          <li id={d.photo} class:list={['place card scroll-mt-28 overflow-hidden', i === 0 ? 'md:col-span-2 md:grid md:grid-cols-[1.5fr_1fr] lg:col-span-3' : 'flex flex-col']}>
+            <div class:list={['overflow-hidden bg-sand', i === 0 ? 'aspect-[4/3] md:aspect-auto md:min-h-[340px]' : 'aspect-[3/2]']}>
+              <div data-reveal="clip" class:list={['h-full', i === 0 && 'md:relative']}>
+                <Photo name={d.photo} sizes={i === 0 ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 1024px) 410px, (min-width: 768px) 50vw, 100vw'} class={`h-full w-full object-cover ${i === 0 ? 'md:absolute md:inset-0' : ''}`} />
+              </div>
+            </div>
+            <div class:list={['flex flex-1 flex-col p-5', i === 0 && 'md:justify-center md:p-8']}>
+              <h3 class:list={['display', i === 0 ? 'd2' : 'text-[1.5rem]']}>{d.name}</h3>
+              <p class="mb-4 mt-2 text-ink-2">{d.summary}</p>
+              <a href={maps.routeTo(d.mapsQuery)} target="_blank" rel="noopener" class="btn btn-ghost mt-auto self-start">Explore Location<ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" /><span class="sr-only">: {d.name}, opens Google Maps in a new tab</span></a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pb-12 lg:pb-[72px]" aria-labelledby="ride-title">
+    <div class="wrap">
+      <div class="relative isolate overflow-hidden rounded-[16px] bg-pine-950 px-6 py-12 text-ivory sm:px-10 lg:py-16">
+        <div class="absolute inset-0 -z-20"><Photo name="cta" sizes="(min-width: 1320px) 1256px, 100vw" class="drift h-full w-full object-cover" /></div>
+        <div class="absolute inset-0 -z-10" style="background:linear-gradient(to right, rgb(10 42 32 / .94), rgb(10 42 32 / .72) 55%, rgb(10 42 32 / .25))"></div>
+        <h2 id="ride-title" class="display d2 slant max-w-[18ch]">Pick a place. <span class="text-amber">Pick a bike.</span></h2>
+        <p class="mt-3 max-w-[44ch]">Send us your dates and we will reply with what is available and the rent.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/bike-rentals" class="btn btn-primary">See the bikes<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></a>
+          <a href="/scooty-rentals" class="btn btn-ghost-dark">See the scooties</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+<style>
+  .place:target { outline: 3px solid var(--color-amber); outline-offset: 3px; }
+</style>

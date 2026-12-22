@@ -1,0 +1,120 @@
+---
+import { ArrowRight, Check, Engine, Fuel, MapPin, Settings2 } from '@lucide/astro';
+import Layout from '../../layouts/Layout.astro';
+import BookingForm from '../../components/forms/BookingForm.astro';
+import WhatsAppIcon from '../../components/ui/WhatsAppIcon.astro';
+import VehicleGrid from '../../components/vehicles/VehicleGrid.astro';
+import VehicleGallery from '../../components/vehicles/VehicleGallery.astro';
+import { business, fullAddress, maps } from '../../data/business';
+import { formatPrice, vehicles, type Vehicle } from '../../data/vehicles';
+import { whatsappUrl } from '../../lib/enquiry';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export const getStaticPaths = () => vehicles.map((vehicle) => ({ params: { slug: vehicle.slug }, props: { vehicle } }));
+interface Props { vehicle: Vehicle }
+const { vehicle: v } = Astro.props;
+
+const listing = v.type === 'bike' ? { href: '/bike-rentals', label: 'Bike rentals' } : { href: '/scooty-rentals', label: 'Scooty rentals' };
+const crumbs = [{ label: 'Home', href: '/' }, listing, { label: v.name, href: `/vehicles/${v.slug}` }];
+const whatsappText = `Hello ${business.name}, I'd like to rent the ${v.name} in Rishikesh. Is it free on my dates, and what are the rent and deposit?`;
+const money = [
+  { k: 'Rent', d: v.pricePerDay === null ? 'Ask for today’s rate' : `${formatPrice(v.pricePerDay)} per day` },
+  { k: 'Deposit', d: v.deposit === null ? 'Ask us' : formatPrice(v.deposit) },
+  { k: 'Rental length', d: 'Per day, longer on request' },
+];
+const specs = [
+  ['Type', v.category], ['Engine', `${v.engineCc} cc`], ['Transmission', v.transmission],
+  ['Clutch', v.automatic ? 'None, twist and go' : 'Manual, left hand'], ['Fuel', v.fuel],
+];
+const related = vehicles.filter((o) => o.slug !== v.slug)
+  .sort((a, b) => Number(b.type === v.type) - Number(a.type === v.type) || Math.abs(a.engineCc - v.engineCc) - Math.abs(b.engineCc - v.engineCc)).slice(0, 4);
+---
+<Layout
+  title={`${v.name} on Rent in Rishikesh`}
+  description={`${v.confirmed ? `${v.name} rental in Rishikesh` : `Ask about a ${v.name} on rent in Rishikesh`}. ${v.summary}. ${v.engineCc} cc, ${v.automatic ? 'automatic' : v.transmission}. Send your dates for the rate.`}
+  image={v.photos[0]} schema={[breadcrumbSchema(Astro.site!, crumbs)]} whatsappText={whatsappText} solidHeader
+>
+  <div class="wrap pt-[104px] lg:pt-[112px]">
+    <nav aria-label="Breadcrumb" class="text-sm text-ink-2">
+      <ol class="flex flex-wrap gap-x-2">
+        {crumbs.slice(0, -1).map((c) => <li class="flex items-center gap-2"><a href={c.href} class="py-2 underline-offset-4 hover:underline">{c.label}</a><span aria-hidden="true">/</span></li>)}
+        <li class="py-2" aria-current="page">{v.name}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="pb-12 pt-3 lg:pb-[72px]">
+    <div class="wrap grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
+      <VehicleGallery names={v.photos} vehicle={v.name} sizes="(min-width: 1320px) 710px, (min-width: 1024px) 55vw, 100vw" />
+      <div>
+        <h1 class="display title">{v.name}</h1>
+        <p class="lead mt-2 text-ink-2">{v.summary}</p>
+        <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold" aria-label="Key specifications">
+          <li class="flex items-center gap-2"><Engine size={20} stroke-width={1.75} class="text-rust" aria-hidden="true" />{v.engineCc} cc</li>
+          <li class="flex items-center gap-2"><Settings2 size={20} stroke-width={1.75} class="text-rust" aria-hidden="true" />{v.automatic ? 'Automatic' : 'Manual'}</li>
+          <li class="flex items-center gap-2"><Fuel size={20} stroke-width={1.75} class="text-rust" aria-hidden="true" />{v.fuel}</li>
+        </ul>
+        <div class="card mt-5 p-4 sm:p-6">
+          <dl>
+            {money.map((m, i) => <div class:list={['flex items-baseline justify-between gap-6 py-2.5', i > 0 && 'border-t border-ink/10']}><dt class="text-ink-2">{m.k}</dt><dd class:list={['text-right font-semibold', i === 0 && 'font-display text-xl text-rust']}>{m.d}</dd></div>)}
+          </dl>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a href="#enquiry" class="btn btn-primary flex-1 whitespace-nowrap">Book Now<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
+            <a href={whatsappUrl(whatsappText)} target="_blank" rel="noopener" class="btn btn-ghost flex-1 whitespace-nowrap"><WhatsAppIcon size={18} />Ask on WhatsApp</a>
+          </div>
+        </div>
+        <p class="mt-4 text-sm text-ink-2">{v.confirmed ? 'The photo shows the model and may not be the exact vehicle you ride.' : 'Example model. The photo shows the model, not our exact vehicle. Ask us what is on the stand for your dates.'}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper-2">
+    <div class="wrap grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
+      <div class="grid content-start gap-5">
+        <div class="card p-5 sm:p-7">
+          <h2 class="display d3">How It Rides</h2>
+          <p class="mt-2 max-w-[64ch]">{v.description}</p>
+          <h3 class="mt-5 font-semibold">Good for</h3>
+          <ul class="mt-2 grid gap-1.5">
+            {v.goodFor.map((g) => <li class="flex gap-3"><Check size={20} stroke-width={2} class="mt-0.5 flex-none text-rust" aria-hidden="true" />{g}</li>)}
+          </ul>
+        </div>
+        <div class="card p-5 sm:p-7">
+          <h2 class="display d3">Specifications</h2>
+          <table class="mt-2 w-full text-left">
+            <caption class="sr-only">Specifications of the {v.name}</caption>
+            <tbody>{specs.map(([k, d]) => <tr class="border-b border-ink/10"><th scope="row" class="w-2/5 py-2.5 pr-4 font-normal text-ink-2">{k}</th><td class="py-2.5 font-semibold">{d}</td></tr>)}</tbody>
+          </table>
+          <p class="mt-3 text-sm text-ink-2">Manufacturer’s figures. Model years can differ.</p>
+        </div>
+        <div class="card p-5 sm:p-7">
+          <h2 class="display d3">Pickup Location</h2>
+          <p class="mt-2 max-w-[44ch]">{fullAddress}</p>
+          <p class="mt-1 text-ink-2">We work by appointment, so agree a time with us before you come.</p>
+          <a href={maps.directions} target="_blank" rel="noopener" class="mt-1 inline-flex min-h-11 items-center gap-2 font-bold text-rust hover:underline"><MapPin size={18} stroke-width={2} aria-hidden="true" />Get Directions<span class="sr-only"> (opens Google Maps)</span></a>
+        </div>
+      </div>
+      <div>
+        <div id="enquiry" class="booking card p-5 sm:p-7">
+          <h2 class="display d3">Book This {v.type === 'bike' ? 'Bike' : 'Scooty'}</h2>
+          <p class="mb-5 mt-1 text-ink-2">Send your dates. We reply with whether it is free, the rent and the deposit.</p>
+          <BookingForm vehicle={v.slug} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="flex flex-wrap items-center justify-between gap-x-8">
+        <h2 class="display d2">More to Ride</h2>
+        <a href={listing.href} data-carry class="inline-flex min-h-11 items-center gap-2 font-bold text-rust hover:underline">View All {v.type === 'bike' ? 'Bikes' : 'Scooties'}<ArrowRight size={20} stroke-width={2} class="arrow transition-transform duration-300" aria-hidden="true" /></a>
+      </div>
+      <div class="mt-5"><VehicleGrid items={related} /></div>
+    </div>
+  </section>
+</Layout>
+<style>
+  .title { font-size: clamp(2rem, 1.6rem + 1.8vw, 3.25rem); }
+  @media (min-width: 1024px) and (min-height: 1000px) { .booking { position: sticky; top: 104px; } }
+</style>

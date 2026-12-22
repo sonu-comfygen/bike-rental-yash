@@ -1,0 +1,26 @@
+---
+/** Thumbnail that opens ui/Lightbox. Without JavaScript it is a plain link to the large image. */
+import { getImage } from 'astro:assets';
+import { photos, type Photo as PhotoData, type PhotoKey } from '../../data/photos';
+import Photo from '../ui/Photo.astro';
+interface Props { name: PhotoKey; sizes: string; class?: string; [attr: string]: unknown }
+const { name, sizes, class: className, ...rest } = Astro.props;
+const p: PhotoData = photos[name];
+const width = Math.min(1600, p.src.width);
+const large = await getImage({ src: p.src, width, format: 'webp', quality: 70 });
+---
+<a
+  href={large.src}
+  data-lightbox
+  data-w={width}
+  data-h={Math.round((width * p.src.height) / p.src.width)}
+  data-credit={`Photo: ${p.credit.author}, ${p.credit.licence}`}
+  data-source={p.credit.source}
+  class:list={['thumb', className]}
+  {...rest}
+><Photo name={name} sizes={sizes} widths={[240, 400, 640, 960]} class="h-full w-full object-cover" /><slot /></a>
+<style>
+  .thumb { position: relative; display: block; overflow: hidden; border-radius: var(--radius-card); background: var(--color-sand); }
+  .thumb :global(img) { transition: transform .7s var(--ease-road); }
+  @media (hover: hover) { .thumb:hover :global(img) { transform: scale(1.06); } }
+</style>

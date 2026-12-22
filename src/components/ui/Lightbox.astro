@@ -1,0 +1,122 @@
+---
+/** One per page. Opens any [data-lightbox] link (see adventure/PhotoLink) and steps through the links in the same
+    [data-lightbox-group], leaving out those marked data-off. Large images load only once it is open. */
+import { ChevronLeft, ChevronRight, X } from '@lucide/astro';
+---
+<dialog data-lb class="lb" aria-label="Photo viewer">
+  <div class="bar">
+    <p data-lb-count class="font-semibold"></p>
+    <button type="button" data-lb-close class="round" aria-label="Close photo"><X size={22} stroke-width={1.75} aria-hidden="true" /></button>
+  </div>
+  <div data-lb-stage class="stage"><img data-lb-img alt="" draggable="false" /></div>
+  <div class="foot">
+    <button type="button" data-lb-step="-1" class="round" aria-label="Previous photo"><ChevronLeft size={22} stroke-width={1.75} aria-hidden="true" /></button>
+    <div class="min-w-0 flex-1 text-center">
+      <p data-lb-caption aria-live="polite" class="mx-auto max-w-[64ch] leading-snug"></p>
+      <a href="/photo-credits" data-lb-credit target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm text-ivory-2 underline underline-offset-4"></a>
+    </div>
+    <button type="button" data-lb-step="1" class="round" aria-label="Next photo"><ChevronRight size={22} stroke-width={1.75} aria-hidden="true" /></button>
+  </div>
+</dialog>
+<style>
+  .lb { position: fixed; inset: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--color-pine-950); color: var(--color-ivory); overflow: hidden; opacity: 0; transition: opacity .28s, display .28s allow-discrete, overlay .28s allow-discrete; }
+  .lb[open] { display: flex; flex-direction: column; opacity: 1; }
+  @starting-style { .lb[open] { opacity: 0; } }
+  .lb::backdrop { background: var(--color-pine-950); }
+  .bar { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 12px 20px; }
+  .stage { display: grid; flex: 1; min-height: 0; place-items: center; padding-inline: 12px; container-type: size; touch-action: pan-y pinch-zoom; }
+  .stage img { width: min(100cqw, 100cqh * var(--r, 1.5), var(--w, 1600) * 1px); aspect-ratio: var(--r, 1.5); object-fit: cover; border-radius: 8px; user-select: none; }
+  .foot { display: flex; flex: none; min-height: 124px; align-items: flex-start; gap: 16px; padding: 16px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .round { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border: 1px solid rgb(255 250 242 / .5); border-radius: 50%; transition: background-color .2s, color .2s; }
+  .round:hover { background: var(--color-amber); border-color: var(--color-amber); color: var(--color-ink); }
+  .lb :focus-visible { outline-color: var(--color-amber); }
+  :global(html:has(.lb[open])) { overflow: hidden; }
+</style>
+<script>
+  const ease = 'cubic-bezier(.22,.8,.24,1)';
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let items: HTMLAnchorElement[] = [];
+  let index = 0;
+  let opener: HTMLElement | null = null;
+  let swiped = false;
+
+  function show(box: HTMLDialogElement, i: number, step = 0) {
+    index = (i + items.length) % items.length;
+    const link = items[index]!;
+    const thumb = link.querySelector('img')!;
+    const img = box.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const { w = '1600', h = '1067', credit = '', source = '' } = link.dataset;
+    img.style.setProperty('--r', String(+w / +h));
+    img.style.setProperty('--w', w);
+    img.alt = thumb.alt;
+    // The small version is usually cached, so show it until the large one is ready.
+    if (thumb.currentSrc) img.src = thumb.currentSrc; else img.removeAttribute('src');
+    const large = new Image();
+    large.src = link.href;
+    large.decode().then(() => { if (items[index] === link) img.src = link.href; }, () => { if (items[index] === link) img.src = link.href; });
+    box.querySelector('[data-lb-caption]')!.textContent = thumb.alt;
+    box.querySelector('[data-lb-count]')!.textContent = `${index + 1} of ${items.length}`;
+    const c = box.querySelector<HTMLAnchorElement>('[data-lb-credit]')!;
+    c.textContent = credit;
+    c.href = source;
+    if (step && !still()) img.animate([{ opacity: 0, transform: `translateX(${step * 56}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: ease });
+    return img;
+  }
+
+  function open(link: HTMLAnchorElement) {
+    const box = document.querySelector<HTMLDialogElement>('[data-lb]');
+    if (!box) return false;
+    const group = link.closest('[data-lightbox-group]');
+    items = group ? [...group.querySelectorAll<HTMLAnchorElement>('[data-lightbox]:not([data-off])')] : [link];
+    box.querySelectorAll<HTMLElement>('[data-lb-step]').forEach((b) => (b.style.visibility = items.length > 1 ? '' : 'hidden'));
+    opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : link;
+    const from = link.getBoundingClientRect();
+    const img = show(box, Math.max(0, items.indexOf(link)));
+    box.showModal();
+    box.querySelector<HTMLElement>('[data-lb-close]')!.focus();
+    if (from.width && !still()) {
+      const to = img.getBoundingClientRect();
+      const move = `translate(${from.x + from.width / 2 - to.x - to.width / 2}px, ${from.y + from.height / 2 - to.y - to.height / 2}px) scale(${from.width / to.width})`;
+      img.animate([{ transform: move }, { transform: 'none' }], { duration: 460, easing: ease });
+    }
+    return true;
+  }
+
+  // Capture phase: the client router would otherwise follow the link first.
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const link = t.closest<HTMLAnchorElement>('[data-lightbox]');
+    if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey) { if (open(link)) e.preventDefault(); return; }
+    // "View gallery" style buttons open the first photo of the group they name.
+    const all = t.closest<HTMLElement>('[data-lightbox-open]');
+    if (all) { const first = document.querySelector<HTMLAnchorElement>(`#${all.dataset.lightboxOpen} [data-lightbox]:not([data-off])`); if (first) open(first); return; }
+    const box = t.closest<HTMLDialogElement>('[data-lb]');
+    if (!box) return;
+    const step = t.closest<HTMLElement>('[data-lb-step]');
+    if (step) show(box, index + +step.dataset.lbStep!, +step.dataset.lbStep!);
+    else if (t.closest('[data-lb-close]') || (t.matches('[data-lb-stage]') && !swiped)) box.close();
+    swiped = false;
+  }, true);
+
+  document.addEventListener('astro:page-load', () => {
+    const box = document.querySelector<HTMLDialogElement>('[data-lb]');
+    if (!box) return;
+    box.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+    box.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (step && items.length > 1) { e.preventDefault(); show(box, index + step, step); }
+    });
+    const stage = box.querySelector<HTMLElement>('[data-lb-stage]')!;
+    let start: { x: number; y: number } | null = null;
+    stage.addEventListener('pointerdown', (e) => { start = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; swiped = false; });
+    stage.addEventListener('pointerup', (e) => {
+      if (!start || !e.isPrimary) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5 || items.length < 2) return;
+      swiped = true;
+      show(box, index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+    stage.addEventListener('pointercancel', () => { start = null; });
+  });
+</script>

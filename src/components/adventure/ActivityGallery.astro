@@ -1,0 +1,33 @@
+---
+/** One wide photo and two beside it, each with its caption. Any of them opens the viewer. */
+import { photos, type PhotoKey } from '../../data/photos';
+import Lightbox from '../ui/Lightbox.astro';
+import PhotoLink from './PhotoLink.astro';
+interface Props { items: PhotoKey[]; title: string }
+const { items, title } = Astro.props;
+/** The first slot is large, so lead with the first photo that has the pixels for it. */
+const wide = items.find((k) => photos[k].src.width >= 1600) ?? items[0]!;
+const ordered = [wide, ...items.filter((k) => k !== wide)].slice(0, 3);
+---
+<section class="section" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <h2 id="gallery-title" class="display d2">{title}</h2>
+    <div data-lightbox-group class="photos mt-5">
+      {ordered.map((name, i) => (
+        <figure class="min-w-0">
+          <div data-reveal="clip"><PhotoLink name={name} sizes={i === 0 ? '(min-width: 1024px) 620px, 100vw' : '(min-width: 1024px) 300px, 50vw'} class="h-[190px] sm:h-[280px] lg:h-[360px]" /></div>
+          <figcaption class="mt-2 text-sm leading-snug text-ink-2">{photos[name].alt}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+<Lightbox />
+<style>
+  .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .photos > figure:first-child { grid-column: 1 / -1; }
+  @media (min-width: 1024px) {
+    .photos { grid-template-columns: 2fr 1fr 1fr; gap: 20px; }
+    .photos > figure:first-child { grid-column: auto; }
+  }
+</style>

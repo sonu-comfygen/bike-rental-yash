@@ -1,0 +1,31 @@
+---
+/** Homepage contact section: details and map on the left, booking enquiry in a white card on the right. */
+import { ArrowRight, Navigation } from '@lucide/astro';
+import { business, maps, telHref } from '../../data/business';
+import BookingForm from '../forms/BookingForm.astro';
+import ContactDetails from '../company/ContactDetails.astro';
+import MapEmbed from '../company/MapEmbed.astro';
+---
+<section class="section" aria-labelledby="home-contact-title">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-x-6">
+      <div data-reveal="rise">
+        <h2 id="home-contact-title" class="display d2">Contact Us</h2>
+        <p class="mt-1 text-ink-2">Send your dates, or call before you visit the desk.</p>
+      </div>
+      <a href="/contact" class="inline-flex min-h-11 items-center gap-2 font-semibold text-rust hover:underline">All Contact Details<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></a>
+    </div>
+    <div class="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
+      <div class="flex min-w-0 flex-col">
+        <ContactDetails class="sm:grid-cols-2" />
+        <MapEmbed class="mt-5 h-[300px] lg:h-auto lg:min-h-[320px] lg:flex-1" />
+        <a href={maps.directions} target="_blank" rel="noopener" class="btn btn-primary mt-4 sm:self-start"><Navigation size={18} stroke-width={1.75} aria-hidden="true" />Get Directions</a>
+      </div>
+      <div class="card min-w-0 p-5 sm:p-8">
+        <h3 class="display d3 mb-5">Send an Enquiry</h3>
+        <noscript><p class="mb-5 font-semibold">The form needs JavaScript. Please call <a class="underline" href={telHref}>{business.phone.display}</a> instead.</p></noscript>
+        <BookingForm idPrefix="home" />
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,23 +1,85 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import '../styles/global.css';
+import oswald from '@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2?url';
+import { getImage } from 'astro:assets';
+import { business } from '../data/business';
+import { photos, type PhotoKey } from '../data/photos';
+import { businessSchema, websiteSchema } from '../lib/schema';
+import PageTransition from '../components/layout/PageTransition.astro';
+import Navbar from '../components/layout/Navbar.astro';
+import Footer from '../components/layout/Footer.astro';
+import WhatsAppButton from '../components/layout/WhatsAppButton.astro';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+interface Props {
+  /** Under 60 characters where possible, unique per page. Brand is appended. */
+  title: string;
+  description: string;
+  image?: PhotoKey;
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  /** true when the page does not open with a dark hero, so the header must be solid from the start. */
+  solidHeader?: boolean;
+  /** Prefilled text for the floating WhatsApp button. */
+  whatsappText?: string;
+}
+const { title, description, image = 'hero', schema = [], noindex = false, solidHeader = false, whatsappText } = Astro.props;
+const fullTitle = title.includes(business.name) ? title : `${title} | ${business.name}`;
+const site = Astro.site!;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = new URL(path, site).href;
+const og = await getImage({ src: photos[image].src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const slide = {
+  old: { name: 'page-out', duration: '.16s', easing: 'ease-in', fillMode: 'forwards' },
+  new: { name: 'page-in', duration: '.32s', easing: 'cubic-bezier(.22,.8,.24,1)', fillMode: 'backwards' },
+};
+const back = { ...slide };
+---
+<!doctype html>
+<html lang="en-IN" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0f3d2e" />
+    <link rel="preload" href={oswald} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content={new URL(og.src, site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={photos[image].alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {[businessSchema(site), websiteSchema(site), ...schema].map((s) => <script is:inline type="application/ld+json" set:html={JSON.stringify(s).replace(/</g, '\\u003c')} />)}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+    </script>
+    <PageTransition />
+  </head>
+  <body>
+    <a href="#main" class="fixed left-4 top-0 z-[80] -translate-y-[calc(100%+4px)] rounded-b bg-amber px-4 py-3 font-semibold text-ink focus:translate-y-0">Skip to content</a>
+    <Navbar solid={solidHeader} />
+    <main id="main" tabindex="-1" class="outline-none" transition:animate={{ forwards: slide, backwards: back }}>
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppButton text={whatsappText} />
+    <script>
+      import '../scripts/reveal';
+      import { syncDatePlaceholders } from '../scripts/form';
+      for (const type of ['input', 'change', 'astro:page-load']) document.addEventListener(type, () => syncDatePlaceholders());
+      addEventListener('pageshow', () => syncDatePlaceholders());
+    </script>
+  </body>
+</html>

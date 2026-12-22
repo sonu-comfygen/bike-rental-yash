@@ -1,0 +1,19 @@
+---
+/** One quoted review. Only rendered when src/data/reviews.ts has entries. */
+import { ArrowUpRight, Star } from '@lucide/astro';
+import type { Review } from '../../data/reviews';
+import { formatDate } from '../../lib/dates';
+interface Props { review: Review }
+const { review } = Astro.props;
+---
+<figure class="flex h-full flex-col card p-6">
+  <p class="flex gap-1 text-amber" role="img" aria-label={`${review.rating} out of 5 stars`}>
+    {Array.from({ length: review.rating }, () => <Star size={18} stroke-width={1.75} fill="currentColor" aria-hidden="true" />)}
+  </p>
+  <blockquote class="mt-4 flex-1"><p>{review.text}</p></blockquote>
+  <figcaption class="mt-6 border-t border-ink/10 pt-4">
+    <span class="font-semibold">{review.author}</span>
+    <span class="block text-sm text-ink-2"><time datetime={review.date}>{formatDate(review.date)}</time></span>
+    <a href={review.url} target="_blank" rel="noopener" class="link text-sm">See it on Google<ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" /></a>
+  </figcaption>
+</figure>

@@ -1,0 +1,41 @@
+---
+/** "Your dates" strip. Hidden until the script finds valid dates in the query string. */
+---
+<div data-trip hidden class="card mb-8 flex flex-col gap-4  p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+  <div>
+    <h2 class="display d3">Your dates</h2>
+    <dl class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
+      <div data-trip-pickup><dt class="text-sm text-ink-2">Pickup</dt><dd class="font-semibold"></dd></div>
+      <div data-trip-return><dt class="text-sm text-ink-2">Return</dt><dd class="font-semibold"></dd></div>
+    </dl>
+    <p data-trip-problem hidden class="mt-3 font-semibold text-error"></p>
+    <p data-trip-place hidden class="mt-3 max-w-[60ch]">You asked for pickup somewhere other than our Mayakund address. That has to be agreed with us first, so say where in your message.</p>
+  </div>
+  <div class="lg:max-w-[34ch]">
+    <p class="text-[.9375rem] text-ink-2">These go with you to the enquiry form. We have not checked them against the fleet yet.</p>
+    <a href="/#search" data-carry class="link">Change dates</a>
+  </div>
+</div>
+<script>
+  import { formatDate, formatTime } from '../../lib/dates';
+  import { readTrip, tripProblem } from './trip-params';
+
+  document.addEventListener('astro:page-load', () => {
+    const strip = document.querySelector<HTMLElement>('[data-trip]');
+    if (!strip) return;
+    const trip = readTrip();
+    const elsewhere = trip.location === 'other';
+    const fill = (name: string, date?: string, time?: string) => {
+      const row = strip.querySelector<HTMLElement>(`[data-trip-${name}]`)!;
+      row.hidden = !date;
+      if (date) row.querySelector('dd')!.textContent = time ? `${formatDate(date)}, ${formatTime(time)}` : formatDate(date);
+    };
+    fill('pickup', trip.pickupDate, trip.pickupTime);
+    fill('return', trip.returnDate, trip.returnTime);
+    const problem = strip.querySelector<HTMLElement>('[data-trip-problem]')!;
+    problem.textContent = tripProblem(trip) ?? '';
+    problem.hidden = !problem.textContent;
+    strip.querySelector<HTMLElement>('[data-trip-place]')!.hidden = !elsewhere;
+    strip.hidden = !(trip.pickupDate || trip.returnDate || elsewhere);
+  });
+</script>

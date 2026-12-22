@@ -1,0 +1,54 @@
+---
+/** Booking form and adventure form behind two accessible tabs. ?activity=... opens the adventure side. */
+import BookingForm from '../forms/BookingForm.astro';
+import AdventureForm from '../forms/AdventureForm.astro';
+import { business, telHref } from '../../data/business';
+const tabs = [{ id: 'rental', label: 'Bike or Scooty' }, { id: 'adventure', label: 'Adventure' }];
+---
+<div data-enquiry-tabs>
+  <div role="tablist" aria-label="What would you like to ask about?" class="flex flex-wrap gap-2">
+    {tabs.map((t, i) => (
+      <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="chip">{t.label}</button>
+    ))}
+  </div>
+  <noscript>
+    <p class="mt-6 font-semibold">The form needs JavaScript. Please call <a class="underline" href={telHref}>{business.phone.display}</a> instead.</p>
+    <style is:inline>[data-enquiry-tabs] form { display: none !important; }</style>
+  </noscript>
+  <div role="tabpanel" id="panel-rental" aria-labelledby="tab-rental" class="pt-6"><BookingForm /></div>
+  <div role="tabpanel" id="panel-adventure" aria-labelledby="tab-adventure" class="pt-6" hidden><AdventureForm /></div>
+</div>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-enquiry-tabs]');
+    if (!root) return;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        const target = tabs[(next + tabs.length) % tabs.length]!;
+        select(target);
+        target.focus();
+      });
+    });
+
+    const activity = new URLSearchParams(location.search).get('activity');
+    if (!activity) return;
+    select(tabs[1]!);
+    // Accept the slug as well as the option value: "river-rafting" and "river rafting".
+    const field = root.querySelector<HTMLSelectElement>('select[name=activity]')!;
+    const value = activity.replaceAll('-', ' ');
+    if ([...field.options].some((o) => o.value === value)) field.value = value;
+  });
+</script>

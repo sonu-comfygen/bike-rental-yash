@@ -1,0 +1,9 @@
+---
+/** The owner's logo, traced to vector from the supplied asset pack (public/logo.svg). For dark backgrounds. */
+import { business } from '../../data/business';
+interface Props { large?: boolean }
+const { large = false } = Astro.props;
+---
+<a href="/" class="inline-block flex-none">
+  <img src="/logo.svg" alt={`${business.name}, ${business.tagline}, Rishikesh. Home`} width={large ? 166 : 105} height={large ? 120 : 76} />
+</a>

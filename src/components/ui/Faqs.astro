@@ -1,0 +1,16 @@
+---
+/** Visible FAQ list. Pages that use it should also pass faqSchema(items) to Layout. */
+import { Plus } from '@lucide/astro';
+import type { Faq } from '../../data/activities';
+interface Props { items: Faq[] }
+---
+<div class="border-t border-ink/20">
+  {Astro.props.items.map((f) => (
+    <details class="group border-b border-ink/20">
+      <summary class="flex min-h-16 list-none items-center justify-between gap-6 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+        {f.q}<Plus size={20} stroke-width={1.75} class="flex-none transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
+      </summary>
+      <p class="max-w-[62ch] pb-6 text-ink-2">{f.a}</p>
+    </details>
+  ))}
+</div>

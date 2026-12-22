@@ -1,0 +1,79 @@
+---
+/** One row of five thumbnails per filter. The viewer steps through the whole filtered set. */
+import { ArrowRight } from '@lucide/astro';
+import type { PhotoKey } from '../../data/photos';
+import PhotoLink from '../adventure/PhotoLink.astro';
+import Lightbox from '../ui/Lightbox.astro';
+
+const filters = ['All', 'Bikes', 'Scooties', 'Adventure', 'Destinations', 'Experiences'];
+/** The first five lead the "All" view. */
+const items: [PhotoKey, ...string[]][] = [
+  ['hero', 'Bikes', 'Experiences'], ['rafting-2', 'Adventure', 'Experiences'], ['triveni-ghat', 'Destinations', 'Experiences'],
+  ['camping', 'Adventure', 'Experiences'], ['himalayan', 'Bikes'], ['lakshman-jhula', 'Destinations'],
+  ['classic-350', 'Bikes'], ['activa', 'Scooties'], ['rafting-3', 'Adventure'], ['neer-garh', 'Destinations'],
+  ['cta', 'Bikes', 'Experiences'], ['ram-jhula', 'Destinations', 'Experiences'], ['jupiter', 'Scooties'], ['bungee', 'Adventure'],
+  ['beatles-ashram', 'Destinations'], ['hunter-350', 'Bikes'], ['access', 'Scooties'], ['rafting', 'Adventure'],
+  ['shivpuri', 'Destinations', 'Adventure'], ['classic-350-2', 'Bikes'], ['activa-2', 'Scooties'], ['ganga-road', 'Destinations'],
+  ['pulsar', 'Bikes'], ['jupiter-2', 'Scooties'], ['himalayan-2', 'Bikes'], ['about', 'Destinations'],
+];
+---
+<section data-photo-gallery aria-labelledby="gallery-title" class="section">
+  <div class="wrap">
+    <h2 id="gallery-title" class="display d2">Photo Gallery</h2>
+    <p class="mt-1 text-ink-2">These photos show Rishikesh, other rides and vehicle models, not our own fleet.</p>
+    <div class="mt-4 flex items-center justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-2">
+      <div class="chips" role="group" aria-label="Filter photos">
+        {filters.map((f, i) => <button type="button" class="chip" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>)}
+      </div>
+      <button type="button" data-lightbox-open="gallery-photos" class="view inline-flex min-h-11 flex-none items-center gap-2 self-start font-semibold text-rust hover:underline md:self-auto">View Gallery<ArrowRight size={20} stroke-width={1.75} aria-hidden="true" /></button>
+    </div>
+    <div id="gallery-photos" data-lightbox-group data-reveal-group="clip" class="photos mt-4">
+      {items.map(([name, ...tags], i) => (
+        <PhotoLink name={name} data-tags={tags.join(' ')} hidden={i > 4} sizes="(min-width: 768px) 20vw, 50vw">
+          <span data-more class="more" hidden={i !== 4} aria-hidden="true">+{items.length - 5}</span>
+        </PhotoLink>
+      ))}
+    </div>
+    <p data-status class="sr-only" role="status"></p>
+  </div>
+</section>
+<Lightbox />
+<style>
+  .chips { display: flex; gap: 8px; margin-inline: -20px; padding: 4px 20px; overflow-x: auto; scrollbar-width: none; }
+  @media (min-width: 768px) { .chips { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } }
+  :global(html:not(.js)) :is(.chips, .view) { display: none; }
+  .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .photos > :global(a) { aspect-ratio: 4 / 3; }
+  .photos > :global(a:nth-child(1 of :not([hidden]))) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  @media (min-width: 768px) {
+    .photos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+    .photos > :global(a:nth-child(1 of :not([hidden]))) { grid-column: auto; aspect-ratio: 4 / 3; }
+  }
+  .more { position: absolute; right: 8px; bottom: 8px; border-radius: 6px; background: var(--color-pine-950); padding: 4px 10px; color: var(--color-ivory); font-size: .875rem; font-weight: 700; }
+</style>
+<script>
+  import { animate, stagger } from 'motion';
+  const ROW = 5;
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-photo-gallery]');
+    if (!root) return;
+    const chips = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const links = [...root.querySelectorAll<HTMLElement>('[data-lightbox]')];
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      const tag = chip.dataset.filter!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      const match = links.filter((l) => tag === 'All' || l.dataset.tags!.split(' ').includes(tag));
+      const row = match.slice(0, ROW);
+      links.forEach((l) => {
+        l.toggleAttribute('data-off', !match.includes(l));
+        l.hidden = !row.includes(l);
+        const more = l.querySelector<HTMLElement>('[data-more]')!;
+        more.hidden = match.length <= ROW || l !== row[ROW - 1];
+        more.textContent = `+${match.length - ROW}`;
+      });
+      root.querySelector('[data-status]')!.textContent = `${match.length} photos`;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        animate(row, { opacity: [0, 1], scale: [0.96, 1] }, { duration: 0.35, delay: stagger(0.04), ease: [0.22, 0.8, 0.24, 1] });
+    }));
+  });
+</script>

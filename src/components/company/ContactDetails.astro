@@ -1,0 +1,17 @@
+---
+/** Phone, WhatsApp, address and appointment note with orange line icons. */
+import { CalendarCheck, Mail, MapPin, Phone } from '@lucide/astro';
+import { business, fullAddress, telHref } from '../../data/business';
+import { whatsappUrl } from '../../lib/enquiry';
+import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
+interface Props { class?: string }
+const icon = 'mt-0.5 flex-none text-amber';
+const link = 'group flex min-h-11 gap-3 py-2';
+---
+<ul class:list={['grid gap-x-6 gap-y-2', Astro.props.class]}>
+  <li><a href={telHref} class={link}><Phone size={24} stroke-width={1.75} class={icon} aria-hidden="true" /><span><span class="block text-sm text-ink-2">Call us</span><span class="font-semibold group-hover:underline">{business.phone.display}</span></span></a></li>
+  <li><a href={whatsappUrl(`Hello ${business.name}, I'd like to ask about `)} target="_blank" rel="noopener" class={link}><WhatsAppIcon size={24} class={icon} /><span><span class="block text-sm text-ink-2">WhatsApp</span><span class="font-semibold group-hover:underline">Send a message</span></span></a></li>
+  {business.email && <li><a href={`mailto:${business.email}`} class={link}><Mail size={24} stroke-width={1.75} class={icon} aria-hidden="true" /><span><span class="block text-sm text-ink-2">Email</span><span class="font-semibold group-hover:underline">{business.email}</span></span></a></li>}
+  <li class="flex gap-3 py-2"><MapPin size={24} stroke-width={1.75} class={icon} aria-hidden="true" /><span><span class="block text-sm text-ink-2">Address</span><span class="font-semibold">{fullAddress}</span></span></li>
+  <li class="flex gap-3 py-2"><CalendarCheck size={24} stroke-width={1.75} class={icon} aria-hidden="true" /><span><span class="block text-sm text-ink-2">Visits</span><span class="font-semibold">{business.hours?.label ?? 'By appointment, so call first'}</span></span></li>
+</ul>

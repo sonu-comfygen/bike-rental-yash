@@ -1,0 +1,26 @@
+---
+/** Filter pills, result count and the empty state. Used by VehicleFilters and ListingToolbar. */
+interface Props { chips: { value: string; label: string }[]; total: number; one?: string; many?: string; hideCount?: boolean }
+const { chips, total, one = 'vehicle', many = 'vehicles', hideCount = false } = Astro.props;
+---
+<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-8">
+  <div role="group" aria-label="Filter vehicles" class="chips">
+    {chips.map((c, i) => <button type="button" class="chip" data-filter={c.value} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+    <button type="button" class="chip" data-filter="saved=1" aria-pressed="false" hidden>Saved</button>
+  </div>
+  <p data-count data-one={one} data-many={many} aria-live="polite" class:list={['flex-none text-[.9375rem] font-semibold', hideCount && 'sr-only']}>{total} {total === 1 ? one : many}</p>
+</div>
+<div data-empty hidden class="card mt-6 px-5 py-8 sm:px-8">
+  <p class="display d3">No matches</p>
+  <p class="mt-2 max-w-[48ch] text-ink-2">Nothing here fits that search. Clear it to see everything, or send us your dates and ask for a model by name.</p>
+  <button type="button" data-reset class="btn btn-ghost mt-5">Clear search and filters</button>
+</div>
+<style>
+  .chips { display: flex; gap: 8px; }
+  @media (max-width: 767px) {
+    /* One swipeable row on phones, bleeding to the screen edge */
+    .chips { overflow-x: auto; scrollbar-width: none; margin: -6px -20px; padding: 6px 20px; scroll-padding-inline: 20px; }
+    .chips .chip { flex: none; padding-inline: 16px; }
+  }
+  @media (min-width: 768px) { .chips { flex-wrap: wrap; } }
+</style>

@@ -1,0 +1,24 @@
+---
+/** Rounded photo banner. The reference has a video here; there is none yet, so this links to the destinations page. */
+import { ArrowRight } from '@lucide/astro';
+import Photo from '../ui/Photo.astro';
+---
+<section aria-labelledby="ride-title" class="pb-6 lg:pb-8">
+  <div class="wrap">
+    <div class="banner relative isolate flex min-h-[240px] items-center overflow-hidden rounded-[16px] bg-pine-900 text-ivory lg:min-h-[290px]" data-reveal="clip">
+      <div class="absolute inset-0 -z-20"><Photo name="ganga-road" sizes="(min-width: 1320px) 1260px, 100vw" widths={[640, 960, 1440, 1920]} class="drift h-full w-full object-cover" /></div>
+      <div class="scrim absolute inset-0 -z-10"></div>
+      <div class="p-6 sm:p-10 lg:p-14">
+        <h2 id="ride-title" class="display d2 max-w-[17ch]">Ride, Explore & Discover Rishikesh Like a Local</h2>
+        <a href="/destinations" class="go group mt-5 inline-flex min-h-12 items-center gap-4 font-semibold">
+          <span class="grid size-12 flex-none place-items-center rounded-full bg-ivory text-ink transition-colors group-hover:bg-amber"><ArrowRight size={22} stroke-width={2} aria-hidden="true" /></span>
+          <span>See where to ride<span class="block text-sm font-normal text-ivory-2">Places and routes from our shop</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .scrim { background: linear-gradient(to right, rgb(10 42 32 / .94), rgb(10 42 32 / .72) 42%, rgb(10 42 32 / 0) 78%); }
+  @media (max-width: 639px) { .scrim { background: linear-gradient(to right, rgb(10 42 32 / .92), rgb(10 42 32 / .5)); } }
+</style>

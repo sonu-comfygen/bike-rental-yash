@@ -1,0 +1,25 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import Photo from '../components/ui/Photo.astro';
+---
+<Layout title="Page not found" description="This page does not exist. Head back to the home page or see bikes and scooties to rent in Rishikesh." noindex>
+  <section class="relative isolate flex min-h-[88svh] items-center overflow-hidden bg-pine-950 text-ivory">
+    <div class="absolute inset-0 -z-20 overflow-hidden"><Photo name="hero" sizes="100vw" widths={[640, 960, 1440, 1920]} eager alt="" class="zoom h-full w-full object-cover" /></div>
+    <div class="absolute inset-0 -z-10" style="background:linear-gradient(to right, rgb(10 42 32 / .94), rgb(10 42 32 / .7) 45%, rgb(10 42 32 / .2))"></div>
+    <div class="wrap pb-16 pt-32">
+      <p class="font-semibold">Error 404, page not found</p>
+      <h1 class="display d1 slant mt-3 max-w-[12ch]">You missed the <span class="text-amber">turn</span></h1>
+      <p class="lead mt-4 max-w-[42ch]">There is no page at this address. It happens on hill roads too. Turn around where it is safe and pick one of these.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="/" class="btn btn-primary">Back to Home<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></a>
+        <a href="/bike-rentals" class="btn btn-ghost-dark">Bike Rentals</a>
+        <a href="/scooty-rentals" class="btn btn-ghost-dark">Scooty Rentals</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+<style>
+  section :global(.zoom) { animation: zoom 9s var(--ease-road) both; }
+  @keyframes zoom { from { transform: scale(1.1); } }
+</style>

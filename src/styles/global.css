@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/oswald';
+@import '@fontsource-variable/manrope';
+
+/* Mr. Yash brand: forest green, adventure orange, warm ivory, sand, charcoal. */
+@theme {
+  --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+
+  --color-pine-950: #0a2a20;   /* footer, deepest */
+  --color-pine-900: #0f3d2e;   /* brand forest green */
+  --color-pine-800: #165040;
+  --color-pine-700: #1f6350;
+  --color-paper: #fdf9f3;      /* page */
+  --color-paper-2: #f5e9d9;    /* brand warm ivory */
+  --color-sand: #e9e2d4;       /* brand sand beige */
+  --color-ink: #1e1e1e;        /* brand charcoal */
+  --color-ink-2: #55564f;
+  --color-ivory: #fffaf2;
+  --color-ivory-2: #ccd6cc;
+  --color-amber: #ff7a00;      /* brand orange: fills, icons, large type on dark */
+  --color-rust: #a94200;       /* orange dark enough for small text on light, 5:1 */
+  --color-rust-dark: #963b00;
+  --color-error: #a3211a;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --shadow-card: 0 1px 2px rgb(30 30 30 / .06), 0 8px 24px -12px rgb(30 30 30 / .18);
+  --shadow-panel: 0 24px 48px -24px rgb(10 42 32 / .4);
+  --ease-road: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; }
+  main { flex: 1; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary, select, label[for] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-rust); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: var(--color-amber); color: var(--color-ink); }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 1320px; margin-inline: auto; padding-inline: 20px; }
+  @media (min-width: 768px) { .wrap { padding-inline: 32px; } }
+  .section { padding-block: 32px; }
+  @media (min-width: 1024px) { .section { padding-block: 44px; } }
+
+  /* Headlines: bold condensed, title case. Add .slant for the uppercase italic banner style. */
+  .display { font-family: var(--font-display); font-weight: 650; line-height: 1.12; }
+  .d1 { font-size: clamp(2.5rem, 1.6rem + 4vw, 5rem); line-height: 1.06; }
+  .d2 { font-size: clamp(1.75rem, 1.45rem + 1.3vw, 2.625rem); }
+  .d3 { font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem); font-weight: 600; line-height: 1.25; }
+  .slant { font-style: italic; font-weight: 700; text-transform: uppercase; }
+  .card { background: #fff; border: 1px solid rgb(30 30 30 / .08); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.6; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 22px; border-radius: var(--radius-control); font-weight: 700; line-height: 1.2; text-align: center; border: 1px solid transparent; transition: background-color .2s, color .2s, border-color .2s, transform .12s; }
+  .btn:active { transform: scale(.98); }
+  .btn svg { flex: none; transition: transform .3s var(--ease-road); }
+  .btn:hover .arrow, a:hover > .arrow { transform: translateX(4px); }
+  .btn-primary { background: var(--color-amber); color: var(--color-ink); }
+  .btn-primary:hover { background: #ff9433; }
+  .btn-ghost-dark { border-color: rgb(255 250 242 / .7); color: var(--color-ivory); }
+  .btn-ghost-dark:hover { background: var(--color-ivory); color: var(--color-ink); }
+  .btn-ghost { border-color: rgb(30 30 30 / .3); color: var(--color-ink); }
+  .btn-ghost:hover { background: var(--color-pine-900); color: var(--color-ivory); }
+
+  .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-thickness .2s; }
+  .link:hover { text-decoration-thickness: 2px; }
+
+  /* Forms */
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field > label { font-size: .875rem; font-weight: 600; }
+  .field :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 1rem; color: var(--color-ink); background-color: #fff; border: 1px solid #b3b3aa; border-radius: var(--radius-control); transition: border-color .2s; }
+  .field :is(input, select, textarea):hover { border-color: var(--color-ink); }
+  .field :is(input, select, textarea):focus { outline: none; border-color: var(--color-rust); box-shadow: 0 0 0 2px rgb(255 122 0 / .16); }
+  .field [aria-invalid='true'] { border-color: var(--color-error); }
+  .field ::placeholder { color: #72736b; opacity: 1; }
+  /* Date inputs ignore placeholder, so draw one while the field is empty */
+  .field input[data-ph] { position: relative; }
+  .field input[data-ph].is-empty:not(:focus)::-webkit-datetime-edit { opacity: 0; }
+  .field input[data-ph].is-empty:not(:focus)::before { content: attr(data-ph); position: absolute; left: 13px; color: #72736b; pointer-events: none; }
+  .field-error { font-size: .875rem; line-height: 1.4; color: var(--color-error); font-weight: 600; }
+  .field-error:empty { display: none; }
+
+  /* Filter chips, as in the reference */
+  .chip { display: inline-flex; min-height: 44px; align-items: center; padding: 8px 20px; border: 1px solid rgb(30 30 30 / .2); border-radius: 999px; background: #fff; font-weight: 600; font-size: .9375rem; white-space: nowrap; transition: background-color .2s, border-color .2s; }
+  .chip:hover { border-color: var(--color-ink); }
+  .chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--color-amber); border-color: var(--color-amber); }
+}
+
+/* Reveals. Hidden only when JS runs and motion is welcome, so content never depends on them.
+   data-reveal="rise | clip | wipe"; data-reveal-group="up | side | clip" staggers direct children. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal='rise']:not([data-shown]), .js [data-reveal-group]:not([data-shown]) > * { opacity: 0; }
+  .js [data-reveal='clip']:not([data-shown]) { clip-path: inset(0 0 100% 0); }
+  .js [data-reveal='wipe']:not([data-shown]) { clip-path: inset(0 100% 0 0); }
+  /* Section headings are split into words by reveal.ts; each rises from behind its own line */
+  .word-mask { display: inline-block; overflow: hidden; padding: .08em .1em .12em 0; margin: -.08em -.1em -.12em 0; vertical-align: top; }
+  .word-mask > span { display: inline-block; }
+  .word-mask:not([data-shown]) > span { transform: translateY(115%); }
+  /* Scroll-linked image drift, off the main thread. Parent needs overflow hidden. */
+  @supports (animation-timeline: view()) {
+    .drift { animation: drift linear both; animation-timeline: view(); will-change: transform; }
+    @keyframes drift { from { transform: scale(1.14) translateY(-4%); } to { transform: scale(1.14) translateY(4%); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Page transitions: old page leaves left a little, new one arrives from the right. */
+@keyframes page-out { to { opacity: 0; transform: translateX(-12px); } }
+@keyframes page-in { from { opacity: 0; transform: translateX(16px); } }
+/* Bottom tab bar on phones */
+@media (max-width: 767px) { body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
+.bg-pine-950 :focus-visible, .bg-pine-900 :focus-visible { outline-color: var(--color-amber); }
+::view-transition { background: var(--color-pine-950); }

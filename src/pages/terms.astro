@@ -1,0 +1,60 @@
+---
+/* Draft, to be reviewed by the owner before launch. */
+import Layout from '../layouts/Layout.astro';
+import LegalPage, { type LegalSection } from '../components/company/LegalPage.astro';
+import { business } from '../data/business';
+import { breadcrumbSchema } from '../lib/schema';
+
+const sections: LegalSection[] = [
+  { id: 'enquiry', title: 'An enquiry is not a booking', body: [
+    `Sending a form, a message or a missed call to ${business.name} does not reserve anything. A booking exists only when we have replied with the vehicle or activity, the dates and the full cost, and you have agreed.`,
+    'Vehicles on this site are example models. The one you are offered is the one named in our reply.',
+  ] },
+  { id: 'cost', title: 'Rent, deposit and payment', body: [
+    'Rent and deposit depend on the vehicle, the season and how long you keep it. We give you both figures in writing before you pay, along with how to pay, what the rent includes and when the deposit is returned.',
+  ] },
+  { id: 'licence', title: 'Licence and documents', body: [
+    'You must hold a valid driving licence for the class of vehicle you ride, and carry it with you. Riders with a foreign licence normally also need an International Driving Permit that covers motorcycles.',
+    'We will tell you before you come which documents we need to see. We may refuse a rental if they are missing, expired or do not cover the vehicle.',
+  ] },
+  { id: 'rider', title: 'Your responsibilities as the rider', body: ['While you have the vehicle, you agree to:'], list: [
+    'Let only the rider named in the booking ride it',
+    'Wear a helmet, and make sure your passenger does too',
+    'Follow traffic law, and never ride after alcohol or drugs',
+    'Lock it and park it legally',
+    'Pay any traffic or parking fines from your rental period',
+    'Ask us before taking it off-road or outside the area we agreed',
+  ] },
+  { id: 'check', title: 'Condition check', body: [
+    'Look over the vehicle with us before you leave: brakes, lights, tyres, mirrors, fuel level and any existing marks. Take photos. Tell us then about anything that worries you, and do not ride a vehicle you are not happy with.',
+    'We check it again with you when you bring it back.',
+  ] },
+  { id: 'fuel', title: 'Fuel', body: [
+    'We tell you in writing, before you pay, how much fuel the vehicle comes with and how much it should have when you return it.',
+  ] },
+  { id: 'damage', title: 'Damage, breakdown, accident and theft', body: [
+    'Stop riding and call us if the vehicle breaks down or feels unsafe. Please do not arrange repairs without speaking to us first.',
+    'After an accident, get medical help first, then call the police where needed, then us. Report a theft to the police and to us straight away.',
+    'You may have to pay for damage or loss caused while the vehicle is with you, beyond normal wear. How that is worked out, what the insurance covers and what it does not are given in writing before you pay.',
+  ] },
+  { id: 'late', title: 'Late return', body: [
+    'If you are running late, call before the return time. The vehicle may be promised to someone else. Any charge for a late return is given in writing before you pay.',
+  ] },
+  { id: 'cancel', title: 'Changes and cancellation', body: [
+    'Plans change. Tell us as early as you can. What is refunded if you cancel, or if we cannot provide the vehicle we agreed, is given in writing before you pay.',
+  ] },
+  { id: 'adventure', title: 'Rafting, camping and other activities', body: [
+    'Activities are run by their operators, not by us. We help you ask and arrange. The operator sets its own age, health and safety rules, forms and refund terms, and may cancel for weather or river conditions.',
+    'Ask us for the operator’s name, what is included and its cancellation terms in writing before you pay. Tell us and the operator about any health condition that could affect your safety.',
+  ] },
+  { id: 'site', title: 'Using this website', body: [
+    'We try to keep this site correct, but routes, rules and seasons change. Check anything important with us before you rely on it. Photos show places and vehicle models, not our own vehicles. Their authors are listed on the <a href="/photo-credits">photo credits</a> page.',
+  ] },
+  { id: 'law', title: 'Your rights', body: [
+    'Nothing here takes away rights you have under Indian law. If something we agreed in writing for your booking differs from this page, the written agreement applies.',
+  ] },
+];
+---
+<Layout title="Rental terms and conditions" description={`Terms for renting a bike or scooty from ${business.name} in Rishikesh: enquiries, licence, condition check, fuel, damage, late return and cancellation.`} solidHeader schema={[breadcrumbSchema(Astro.site!, [{ label: 'Home', href: '/' }, { label: 'Terms and conditions', href: '/terms' }])]}>
+  <LegalPage title="Terms and Conditions" lead="What we ask of you, and what you should have from us in writing before you pay anything." updated="22 December 2026" sections={sections} />
+</Layout>

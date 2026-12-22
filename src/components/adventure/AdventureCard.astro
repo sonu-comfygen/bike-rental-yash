@@ -1,0 +1,40 @@
+---
+/** Activity photo card. The whole card links to its page; "Enquire now" goes straight to the form. Fills its grid cell. */
+import { ArrowRight } from '@lucide/astro';
+import type { Activity } from '../../data/activities';
+import Photo from '../ui/Photo.astro';
+interface Props { activity: Activity; sizes?: string; class?: string }
+const { activity: a, sizes = '(min-width: 1024px) 410px, (min-width: 768px) 50vw, 100vw', class: className } = Astro.props;
+const href = `/adventure/${a.slug}`;
+const figures = [a.duration, a.price].filter(Boolean);
+const notes = [!a.confirmed && 'Ask us first, not yet confirmed', a.photoNote].filter(Boolean);
+---
+<article class:list={['act', className]}>
+  <div class="shot"><Photo name={a.photos[0]!} sizes={sizes} class="h-full w-full object-cover" /></div>
+  <div class="text">
+    <div class="min-w-0 flex-1">
+      <h3 class="display text-[1.5rem]"><a href={href} class="cover">{a.name}</a></h3>
+      <p class="mt-0.5 text-[.9375rem] leading-snug">{a.summary}</p>
+      {figures.length > 0 && <p class="mt-1 font-semibold">{figures.join(', ')}</p>}
+      {notes.length > 0 && <p class="mt-1.5 text-[.8125rem] leading-snug text-ivory-2">{notes.map((n) => <span class="block">{n}</span>)}</p>}
+      <a href={`${href}#enquiry`} class="link relative z-10 -mb-2 text-[.9375rem]" aria-label={`Enquire now about ${a.phrase}`}>Enquire now</a>
+    </div>
+    <span class="go" aria-hidden="true"><ArrowRight size={20} stroke-width={2} /></span>
+  </div>
+</article>
+<style>
+  .act { position: relative; isolation: isolate; display: flex; height: 100%; min-height: 300px; align-items: flex-end; overflow: hidden; border-radius: var(--radius-card); background: var(--color-pine-950); color: var(--color-ivory); box-shadow: var(--shadow-card); }
+  /* The photo stops above the text, so the subject stays clear of it. */
+  .shot { position: absolute; inset: 0 0 20%; z-index: -1; overflow: hidden; }
+  .shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 42 32) 2%, rgb(10 42 32 / .78) 26%, rgb(10 42 32 / .36) 46%, rgb(10 42 32 / .08) 75%); }
+  .shot :global(img) { transition: transform .7s var(--ease-road); }
+  .text { display: flex; width: 100%; align-items: flex-end; gap: 12px; padding: 16px; }
+  .cover { outline: none; }
+  .cover::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); }
+  .cover:focus-visible::after { outline: 3px solid var(--color-amber); outline-offset: -4px; }
+  .go { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--color-amber); color: var(--color-ink); transition: transform .3s var(--ease-road); }
+  @media (hover: hover) {
+    .act:hover .shot :global(img) { transform: scale(1.06); }
+    .act:hover .go { transform: translateX(3px); }
+  }
+</style>

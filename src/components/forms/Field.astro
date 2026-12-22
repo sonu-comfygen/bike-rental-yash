@@ -1,0 +1,18 @@
+---
+/** Labelled control with an error slot. Pass options for a select, type="textarea" for a textarea. */
+interface Props { id: string; name: string; label: string; type?: astroHTML.JSX.HTMLInputTypeAttribute | 'textarea'; options?: { value: string; label: string }[]; placeholder?: string; value?: string; optional?: boolean; class?: string; [attr: string]: unknown }
+const { id, name, label, type = 'text', options, placeholder, value, optional = false, class: className, ...rest } = Astro.props;
+const isDate = type === 'date' || (type === 'time' && !value);
+const shared = { id, name, 'aria-describedby': `${id}-error`, required: !optional, ...rest };
+---
+<div class:list={['field', className]}>
+  <label for={id}>{label}{optional && <span class="font-normal text-ink-2"> (optional)</span>}</label>
+  {options ? (
+    <select {...shared}>{placeholder && <option value="">{placeholder}</option>}{options.map((o) => <option value={o.value} selected={o.value === value}>{o.label}</option>)}</select>
+  ) : type === 'textarea' ? (
+    <textarea {...shared} rows="4" placeholder={placeholder}>{value}</textarea>
+  ) : (
+    <input {...shared} type={type} placeholder={isDate ? undefined : placeholder} data-ph={isDate ? (placeholder ?? (type === 'time' ? 'Select time' : 'Select date')) : undefined} class:list={[isDate && !value && 'is-empty']} value={value} />
+  )}
+  <p id={`${id}-error`} class="field-error" aria-live="polite"></p>
+</div>

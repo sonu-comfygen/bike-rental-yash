@@ -1,0 +1,55 @@
+---
+/** Search, sort and filters for a listing page. Price controls appear only once a vehicle has a price. */
+import { Search } from '@lucide/astro';
+import { formatPrice, type Vehicle, type VehicleType } from '../../data/vehicles';
+import FilterChips from './FilterChips.astro';
+interface Props { items: Vehicle[]; type: VehicleType }
+const { items, type } = Astro.props;
+const [one, many] = type === 'bike' ? ['bike', 'bikes'] : ['scooty', 'scooties'];
+
+const categories = [...new Set(items.map((v) => v.category))];
+const engines = [...new Set(items.map((v) => engineClass(v.engineCc)))].sort((a, b) => a - b);
+const chips = [
+  { value: 'all', label: type === 'bike' ? 'All Bikes' : 'All Scooties' },
+  ...(categories.length > 1
+    ? categories.map((c) => ({ value: `category=${c}`, label: c }))
+    : engines.length > 1 ? engines.map((e) => ({ value: `engine=${e}`, label: `${e} cc` })) : []),
+];
+/** 109 cc is sold as a 110, 124 cc as a 125. */
+function engineClass(cc: number) { return Math.ceil(cc / 5) * 5; }
+
+const prices = items.flatMap((v) => (v.pricePerDay === null ? [] : [v.pricePerDay]));
+const steps = [...new Set(prices.map((p) => Math.ceil(p / 100) * 100))].sort((a, b) => a - b);
+---
+<div class="toolbar">
+  <div class:list={['card mb-5 grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,240px)]', prices.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,240px)]']}>
+    <div class="field">
+      <label for="fleet-search">Search by name</label>
+      <div class="relative">
+        <Search size={18} stroke-width={1.75} class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+        <input id="fleet-search" type="search" placeholder="Search by name, e.g. Royal Enfield" data-search autocomplete="off" class="!pl-11" />
+      </div>
+    </div>
+    {prices.length > 0 && (
+      <div class="field">
+        <label for="fleet-price">Price per day</label>
+        <select id="fleet-price" data-max-price><option value="">Any price</option>{steps.map((s) => <option value={s}>Up to {formatPrice(s)}</option>)}</select>
+      </div>
+    )}
+    <div class="field">
+      <label for="fleet-sort">Sort by</label>
+      <select id="fleet-sort" data-sort>
+        <option value="">Suggested order</option>
+        <option value="name">Name, A to Z</option>
+        <option value="cc-asc">Engine, smallest first</option>
+        <option value="cc-desc">Engine, largest first</option>
+        {prices.length > 0 && <><option value="price-asc">Price, lowest first</option><option value="price-desc">Price, highest first</option></>}
+      </select>
+    </div>
+  </div>
+  <FilterChips chips={chips} total={items.length} one={one} many={many} />
+</div>
+<style>
+  :global(html:not(.js)) .toolbar { display: none; }
+</style>
+<script>import './vehicle-list';</script>

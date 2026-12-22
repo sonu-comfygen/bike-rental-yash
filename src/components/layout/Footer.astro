@@ -1,0 +1,52 @@
+---
+import { Mail, MapPin, Navigation, Phone } from '@lucide/astro';
+import { business, fullAddress, maps, nav, telHref } from '../../data/business';
+import { activities } from '../../data/activities';
+import { whatsappUrl } from '../../lib/enquiry';
+import Logo from './Logo.astro';
+import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
+const year = new Date().getFullYear();
+const cols = [
+  { title: 'Quick Links', links: nav.map((n) => ({ href: n.href, label: n.long ?? n.label })) },
+  { title: 'Our Services', links: [{ href: '/bike-rentals', label: 'Bike Rental' }, { href: '/scooty-rentals', label: 'Scooty Rental' }, ...activities.map((a) => ({ href: `/adventure/${a.slug}`, label: a.name }))] },
+];
+const legal = [{ href: '/privacy-policy', label: 'Privacy Policy' }, { href: '/terms', label: 'Terms & Conditions' }, { href: '/photo-credits', label: 'Photo Credits' }];
+const row = 'flex min-h-11 items-center gap-3 hover:underline';
+---
+<footer class="bg-pine-950 pb-6 pt-12 text-ivory lg:pt-16">
+  <div class="wrap">
+    <div class="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_.8fr_.8fr_1.3fr_1.3fr]">
+      <div class="flex flex-col items-start">
+        <Logo large />
+        <p class="mt-5 max-w-[34ch] text-[.9375rem] text-ivory-2">Bikes and scooties to rent in Rishikesh, plus help arranging rafting and camping on the Ganga.</p>
+        {business.instagram && <a href={business.instagram} target="_blank" rel="noopener" class={row}>Instagram</a>}
+      </div>
+      <div class="contents max-sm:grid max-sm:grid-cols-2 max-sm:gap-6">
+        {cols.map((c) => (
+          <nav aria-label={c.title}>
+            <h2 class="font-display text-lg font-semibold">{c.title}</h2>
+            <ul class="mt-2 text-[.9375rem]">{c.links.map((l) => <li><a href={l.href} class="inline-flex min-h-10 items-center text-ivory-2 hover:text-ivory hover:underline max-md:min-h-11">{l.label}</a></li>)}</ul>
+          </nav>
+        ))}
+      </div>
+      <div>
+        <h2 class="font-display text-lg font-semibold">Contact Us</h2>
+        <ul class="mt-2 text-[.9375rem]">
+          <li><a href={telHref} class={row}><Phone size={18} stroke-width={1.75} class="flex-none text-amber" aria-hidden="true" />{business.phone.display}</a></li>
+          <li><a href={whatsappUrl(`Hello ${business.name}, `)} target="_blank" rel="noopener" class={row}><WhatsAppIcon size={18} class="flex-none text-amber" />Chat on WhatsApp</a></li>
+          {business.email && <li><a href={`mailto:${business.email}`} class={row}><Mail size={18} stroke-width={1.75} class="flex-none text-amber" aria-hidden="true" />{business.email}</a></li>}
+          <li class="flex gap-3 py-2"><MapPin size={18} stroke-width={1.75} class="mt-1 flex-none text-amber" aria-hidden="true" /><span>{fullAddress}</span></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="font-display text-lg font-semibold">Find Us on Map</h2>
+        <iframe src={maps.embed} title={`Map showing ${business.name} in Mayakund, Rishikesh`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="mt-4 h-40 w-full rounded-[8px] border-0 bg-pine-800"></iframe>
+        <a href={maps.directions} target="_blank" rel="noopener" class="btn btn-primary mt-4 w-full"><Navigation size={18} stroke-width={1.75} aria-hidden="true" />Get Directions</a>
+      </div>
+    </div>
+    <div class="mt-10 flex flex-col gap-2 border-t border-ivory/15 pt-4 text-sm text-ivory-2 lg:flex-row lg:items-center lg:justify-between lg:pr-20">
+      <p>© {year} {business.name}. On Google as {business.shortGoogleName}</p>
+      <ul class="flex flex-wrap gap-x-6">{legal.map((l) => <li><a href={l.href} class="inline-flex min-h-11 items-center hover:text-ivory hover:underline">{l.label}</a></li>)}</ul>
+    </div>
+  </div>
+</footer>

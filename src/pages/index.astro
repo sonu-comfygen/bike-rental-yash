@@ -1,11 +1,37 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import HeroSection from '../components/home/HeroSection.astro';
+import BookingSearch from '../components/home/BookingSearch.astro';
+import WhyChooseUs from '../components/home/WhyChooseUs.astro';
+import VehiclesSection from '../components/home/VehiclesSection.astro';
+import AdventureSection from '../components/home/AdventureSection.astro';
+import ExploreRishikesh from '../components/home/ExploreRishikesh.astro';
+import RideBanner from '../components/home/RideBanner.astro';
+import HowItWorks from '../components/home/HowItWorks.astro';
+import GoogleReviews from '../components/home/GoogleReviews.astro';
+import PhotoGallery from '../components/home/PhotoGallery.astro';
+import HomeContact from '../components/home/HomeContact.astro';
+import HomeFaqs from '../components/home/HomeFaqs.astro';
+import FinalCta from '../components/home/FinalCta.astro';
+import { rentalFaqs } from '../data/faqs';
+import { faqSchema } from '../lib/schema';
 ---
-
-<Layout>
-	<Welcome />
+<Layout
+  title="Bike & Scooty Rental in Rishikesh | Mr. Yash"
+  description="Bike on rent in Rishikesh by the day. Pick a motorcycle or scooty, send your dates on WhatsApp and collect it in Mayakund. Rafting and camping help too."
+  schema={[faqSchema(rentalFaqs)]}
+>
+  <HeroSection />
+  <BookingSearch />
+  <WhyChooseUs />
+  <VehiclesSection />
+  <AdventureSection />
+  <ExploreRishikesh />
+  <RideBanner />
+  <HowItWorks />
+  <GoogleReviews />
+  <PhotoGallery />
+  <HomeContact />
+  <HomeFaqs />
+  <FinalCta />
 </Layout>

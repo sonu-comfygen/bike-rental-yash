@@ -1,0 +1,8 @@
+---
+/** Lazy Google map in a fixed-height box, so nothing shifts when it loads. The class sets the height. */
+import { business, maps } from '../../data/business';
+interface Props { class?: string }
+---
+<div class:list={['overflow-hidden rounded-[12px] bg-sand', Astro.props.class]}>
+  <iframe src={maps.embed} title={`Google map showing ${business.shortGoogleName} on Haridwar Road, Rishikesh`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen class="h-full w-full border-0"></iframe>
+</div>

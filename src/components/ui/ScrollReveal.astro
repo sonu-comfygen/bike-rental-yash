@@ -1,0 +1,6 @@
+---
+/** Wrapper for a single revealed block. For a staggered grid put data-reveal-group on the grid itself. */
+interface Props { kind?: 'rise' | 'clip' | 'wipe'; class?: string }
+const { kind = 'rise', class: className } = Astro.props;
+---
+<div data-reveal={kind} class={className}><slot /></div>

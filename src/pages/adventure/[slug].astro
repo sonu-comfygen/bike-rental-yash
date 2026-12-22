@@ -1,0 +1,105 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import Faqs from '../../components/ui/Faqs.astro';
+import RideBand from '../../components/adventure/RideBand.astro';
+import WhatsAppIcon from '../../components/ui/WhatsAppIcon.astro';
+import ActivityFacts from '../../components/adventure/ActivityFacts.astro';
+import ActivityGallery from '../../components/adventure/ActivityGallery.astro';
+import AdventureCard from '../../components/adventure/AdventureCard.astro';
+import BeforeYouPay from '../../components/adventure/BeforeYouPay.astro';
+import EnquirySection from '../../components/adventure/EnquirySection.astro';
+import { activities, type Activity } from '../../data/activities';
+import type { PhotoKey } from '../../data/photos';
+import { business } from '../../data/business';
+import { whatsappUrl } from '../../lib/enquiry';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return activities.map((activity) => ({ params: { slug: activity.slug }, props: { activity } }));
+}
+interface Props { activity: Activity }
+const { activity: a } = Astro.props;
+
+/** Page-only wording. A new activity falls back to the generic lines. */
+const copy: Record<string, { title: string; description: string; gallery: string; hero?: PhotoKey }> = {
+  'river-rafting': { title: 'River Rafting in Rishikesh', description: 'River rafting on the Ganga near Rishikesh: the starting points, what to bring, safety basics and what to ask. Send your date for a price.', gallery: 'On the Water', hero: 'rafting-3' },
+  camping: { title: 'Camping in Rishikesh', description: 'Camping near Rishikesh, in the hills and by the Ganga. What to pack, what to ask a camp first, and how to pair it with rafting.', gallery: 'Up the Valley' },
+  'bungee-jumping': { title: 'Bungee Jumping in Rishikesh', description: 'Thinking about bungee jumping in Rishikesh? What to check with the operator first, from age limits to refunds. Ask us, not yet confirmed.', gallery: 'The Jump, and the Ride Out' },
+};
+const text: (typeof copy)[string] = copy[a.slug] ?? { title: `${a.name} in Rishikesh`, description: a.summary, gallery: a.name };
+const hero = text.hero ?? a.photos[0]!;
+const path = `/adventure/${a.slug}`;
+const whatsappText = `Hello ${business.name}, I'd like to ask about ${a.phrase} in Rishikesh.`;
+const site = Astro.site!;
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Adventure', href: '/adventure' }, { label: a.name, href: path }];
+const schema = [breadcrumbSchema(site, crumbs), faqSchema(a.faqs), ...(a.confirmed ? [serviceSchema(site, text.title, text.description, path)] : [])];
+const others = activities.filter((x) => x.slug !== a.slug);
+---
+<Layout title={text.title} description={text.description} image={hero} whatsappText={whatsappText} schema={schema}>
+  <PageHero title={`${a.name} in Rishikesh`} lead={a.summary} photo={hero} crumbs={crumbs.map((c, i) => (i < 2 ? c : { label: c.label }))}>
+    {!a.confirmed && <p class="mb-1 w-full max-w-[52ch]"><strong class="font-semibold text-amber">Not yet confirmed.</strong> We have no partner for this yet. Ask us first, before you plan around it.</p>}
+    {a.photoNote && <p class="mb-2 w-full text-sm text-ivory">{a.photoNote}</p>}
+    <a href="#enquiry" class="btn btn-primary">{a.confirmed ? 'Send an enquiry' : 'Ask if we can arrange it'}</a>
+    <a href={whatsappUrl(whatsappText)} target="_blank" rel="noopener" class="btn btn-ghost-dark"><WhatsAppIcon size={18} />Ask on WhatsApp</a>
+  </PageHero>
+
+  <ActivityFacts activity={a} />
+
+  <nav aria-label="Activities" class="wrap pt-6">
+    <ul class="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:mx-0 md:px-0">
+      {activities.map((x) => <li><a href={`/adventure/${x.slug}`} class:list={['chip', x.slug === a.slug && '!border-amber !bg-amber']} aria-current={x.slug === a.slug ? 'page' : undefined}>{x.name}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="pb-4 pt-10 lg:pt-14" aria-labelledby="overview-title">
+    <div class="wrap grid gap-7 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+      <div>
+        <h2 id="overview-title" class="display d2">What to Expect</h2>
+        <p class="lead mt-4">{a.overview[0]}</p>
+        {a.overview.slice(1).map((p) => <p class="mt-4 text-ink-2">{p}</p>)}
+      </div>
+      <dl class="card self-start !rounded-[16px] px-6 py-2 sm:px-8">
+        {a.highlights.map((h) => (
+          <div class="border-b border-ink/10 py-5 last:border-b-0">
+            <dt class="display d3">{h.title}</dt>
+            <dd class="mt-1 text-ink-2">{h.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <ActivityGallery items={[...a.photos.filter((p) => p !== hero), hero]} title={text.gallery} />
+
+  <BeforeYouPay activity={a} />
+
+  <section class="pt-12 lg:pt-[72px]" aria-labelledby="faq-title">
+    <div class="wrap grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
+      <h2 id="faq-title" class="display d2">Common Questions</h2>
+      <Faqs items={a.faqs} />
+    </div>
+  </section>
+
+  <EnquirySection
+    title={a.confirmed ? 'Send Us Your Date' : 'Ask Us About a Jump'}
+    intro={a.confirmed ? 'We will reply with what is available, what it costs and who the operator is. You pay nothing until you know all three.' : 'We will tell you honestly whether we can arrange it, or whether you should book with an operator directly.'}
+    activity={a.phrase}
+    whatsappText={whatsappText}
+  />
+
+  <section class="section bg-paper-2" aria-labelledby="more-title">
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-1">
+        <h2 id="more-title" class="display d2">More Activities</h2>
+        <a href="/adventure" class="inline-flex min-h-11 items-center gap-2 font-semibold text-rust hover:underline">View All Activities<ArrowRight size={20} stroke-width={1.75} class="arrow transition-transform" aria-hidden="true" /></a>
+      </div>
+      <div data-reveal-group class="mt-5 grid gap-4 md:grid-cols-2 lg:gap-5">
+        {others.map((o) => <div><AdventureCard activity={o} sizes="(min-width: 768px) 50vw, 100vw" /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <div class="pt-12 lg:pt-[72px]"><RideBand /></div>
+</Layout>

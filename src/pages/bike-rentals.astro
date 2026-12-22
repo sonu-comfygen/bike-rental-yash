@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import RentalListing from '../components/vehicles/RentalListing.astro';
+import { rentalFaqs } from '../data/faqs';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+const description = 'Rent a bike in Rishikesh by the day. Ask for a light commuter or a Royal Enfield. Collect near Haridwar Road in Mayakund. Send your dates for the rate.';
+const schema = [
+  serviceSchema(Astro.site!, 'Bike rental in Rishikesh', description, '/bike-rentals'),
+  breadcrumbSchema(Astro.site!, [{ label: 'Home', href: '/' }, { label: 'Bike rentals', href: '/bike-rentals' }]),
+  faqSchema(rentalFaqs),
+];
+---
+<Layout title="Bike Rental in Rishikesh: Rent a Bike by the Day" description={description} image="ganga-road" schema={schema} whatsappText="Hello Mr. Yash, I'd like to rent a bike in Rishikesh.">
+  <PageHero title="Bike rental in Rishikesh" lead="Collect a geared bike in Mayakund and follow the Ganga up into the hills, or keep it for town." photo="ganga-road" crumbs={[{ label: 'Home', href: '/' }, { label: 'Bike rentals' }]} />
+  <RentalListing
+    type="bike"
+    heading="Bikes for Rent"
+    intro="Take the Himalayan for broken hill tarmac, an Enfield 350 for riding two-up, or the Pulsar if you want gears without the weight."
+    other={{ href: '/scooty-rentals', photo: 'activa', title: 'Rather Not Change Gears?', text: 'For the ghats, the cafés and the bazaar lanes, an automatic scooty is less work and easier to park.', link: 'See Scooties' }}
+    closing={{ title: 'Tell us when you want to', accent: 'ride', text: 'Send your dates. We reply with what is free, the rent and the deposit, and you decide.' }}
+  />
+</Layout>

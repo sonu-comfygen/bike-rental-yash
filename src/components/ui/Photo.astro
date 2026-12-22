@@ -1,0 +1,24 @@
+---
+/** Responsive AVIF/WebP picture from src/data/photos.ts. The parent sets the size; add "relative overflow-hidden" there when using fill. */
+import { Picture } from 'astro:assets';
+import { photos, type Photo, type PhotoKey } from '../../data/photos';
+interface Props { name: PhotoKey; sizes: string; class?: string; eager?: boolean; widths?: number[]; alt?: string; quality?: number }
+const { name, sizes, class: className = 'h-full w-full object-cover', eager = false, widths = [400, 640, 960, 1440], alt, quality = 62 } = Astro.props;
+const photo: Photo = photos[name];
+// AVIF encoding on request makes the dev server crawl, so it is production only.
+const usable = widths.filter((w) => w <= photo.src.width);
+---
+<Picture
+  src={photo.src}
+  alt={alt ?? photo.alt}
+  formats={import.meta.env.DEV ? ['webp'] : ['avif', 'webp']}
+  widths={usable.length ? usable : [photo.src.width]}
+  sizes={sizes}
+  quality={quality}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding={eager ? 'sync' : 'async'}
+  class={className}
+  style={photo.position ? `object-position:${photo.position}` : undefined}
+  pictureAttributes={{ class: 'contents' }}
+/>

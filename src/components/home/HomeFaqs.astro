@@ -1,0 +1,15 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import { rentalFaqs } from '../../data/faqs';
+import Faqs from '../ui/Faqs.astro';
+---
+<section aria-labelledby="faq-title" class="section">
+  <div class="wrap grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-16">
+    <div>
+      <h2 id="faq-title" class="display d2">Questions Before You Rent</h2>
+      <p class="mt-1 text-ink-2">Licences, rent, deposit and pickup.</p>
+      <a href="/contact" class="mt-1 inline-flex min-h-11 items-center gap-2 font-bold text-rust hover:underline">Ask Something Else<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
+    </div>
+    <Faqs items={rentalFaqs} />
+  </div>
+</section>

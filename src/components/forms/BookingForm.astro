@@ -1,0 +1,60 @@
+---
+/** Bike and scooty enquiry. Prefills vehicle and dates from the query string. */
+import { ArrowRight } from '@lucide/astro';
+import { vehicles } from '../../data/vehicles';
+import Field from './Field.astro';
+import EnquiryResult from './EnquiryResult.astro';
+interface Props { vehicle?: string; idPrefix?: string }
+const { vehicle, idPrefix = 'booking' } = Astro.props;
+const id = (n: string) => `${idPrefix}-${n}`;
+const options = [...vehicles.map((v) => ({ value: v.slug, label: v.name })), { value: 'any-bike', label: 'Any bike' }, { value: 'any-scooty', label: 'Any scooty' }];
+---
+<div data-booking-root>
+  <form data-booking-form novalidate class="grid gap-5 sm:grid-cols-2">
+    <Field class="sm:col-span-2" id={id('vehicle')} name="vehicle" label="Vehicle" options={options} placeholder="Choose a vehicle" value={vehicle} />
+    <Field id={id('pickupDate')} name="pickupDate" label="Pickup date" type="date" />
+    <Field id={id('pickupTime')} name="pickupTime" label="Pickup time" type="time" value="10:00" />
+    <Field id={id('returnDate')} name="returnDate" label="Return date" type="date" />
+    <Field id={id('returnTime')} name="returnTime" label="Return time" type="time" value="10:00" />
+    <Field id={id('name')} name="name" label="Full name" placeholder="Your full name" autocomplete="name" />
+    <Field id={id('phone')} name="phone" label="Mobile number" placeholder="98765 43210" type="tel" autocomplete="tel" inputmode="tel" />
+    <Field class="sm:col-span-2" id={id('email')} name="email" label="Email" placeholder="name@example.com" type="email" autocomplete="email" optional />
+    <Field class="sm:col-span-2" id={id('message')} name="message" label="Message" placeholder="Pickup elsewhere, second helmet, questions" type="textarea" optional />
+    <div class="sm:col-span-2">
+      <button type="submit" disabled class="btn btn-primary w-full sm:w-auto">Send enquiry<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></button>
+      <p class="mt-3 text-sm text-ink-2">This opens WhatsApp with your details filled in. It is an enquiry, not a confirmed booking.</p>
+    </div>
+  </form>
+  <EnquiryResult />
+</div>
+<script>
+  import { bookingMessage, validateBooking } from '../../lib/enquiry';
+  import { nowInRishikesh } from '../../lib/dates';
+  import { clearOnFix, DATE_KEYS, prefill, readForm, showErrors } from '../../scripts/form';
+  import { showResult } from '../../scripts/enquiry-result';
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-booking-root]').forEach((root) => {
+      const form = root.querySelector<HTMLFormElement>('[data-booking-form]')!;
+      const pickup = form.elements.namedItem('pickupDate') as HTMLInputElement;
+      const ret = form.elements.namedItem('returnDate') as HTMLInputElement;
+      const select = form.elements.namedItem('vehicle') as HTMLSelectElement;
+      pickup.min = nowInRishikesh().date;
+      prefill(form, ['vehicle', ...DATE_KEYS]);
+      const syncMin = () => { ret.min = pickup.value || pickup.min; };
+      syncMin();
+      pickup.addEventListener('change', syncMin);
+
+      const check = () => validateBooking(readForm(form));
+      // Rendered disabled so a submit before this script runs cannot put personal details in the URL.
+      form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = false;
+      clearOnFix(form, () => { const r = check(); return r.ok ? {} : r.errors; });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const r = check();
+        showErrors(form, r.ok ? {} : r.errors);
+        if (r.ok) showResult(root, form, bookingMessage({ ...r.data, vehicle: select.selectedOptions[0]!.text }));
+      });
+    });
+  });
+</script>

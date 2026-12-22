@@ -1,0 +1,50 @@
+---
+/** Adventure enquiry. Prefills activity from the query string. */
+import { ArrowRight } from '@lucide/astro';
+import { activities } from '../../data/activities';
+import Field from './Field.astro';
+import EnquiryResult from './EnquiryResult.astro';
+interface Props { activity?: string; idPrefix?: string }
+const { activity, idPrefix = 'adventure' } = Astro.props;
+const id = (n: string) => `${idPrefix}-${n}`;
+const options = activities.map((a) => ({ value: a.phrase, label: a.name }));
+---
+<div data-adventure-root>
+  <form data-adventure-form novalidate class="grid gap-5 sm:grid-cols-2">
+    <Field class="sm:col-span-2" id={id('activity')} name="activity" label="Activity" options={options} placeholder="Choose an activity" value={activity} />
+    <Field id={id('date')} name="date" label="Preferred date" type="date" />
+    <Field id={id('people')} name="people" label="Number of people" placeholder="How many of you?" type="number" min="1" max="100" inputmode="numeric" value="2" />
+    <Field id={id('name')} name="name" label="Full name" placeholder="Your full name" autocomplete="name" />
+    <Field id={id('phone')} name="phone" label="Mobile number" placeholder="98765 43210" type="tel" autocomplete="tel" inputmode="tel" />
+    <Field class="sm:col-span-2" id={id('message')} name="message" label="Message" placeholder="Ages, swimming ability, questions" type="textarea" optional />
+    <div class="sm:col-span-2">
+      <button type="submit" disabled class="btn btn-primary w-full sm:w-auto">Send enquiry<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></button>
+      <p class="mt-3 text-sm text-ink-2">This opens WhatsApp with your details filled in. It is an enquiry, not a confirmed booking.</p>
+    </div>
+  </form>
+  <EnquiryResult />
+</div>
+<script>
+  import { adventureMessage, validateAdventure } from '../../lib/enquiry';
+  import { nowInRishikesh } from '../../lib/dates';
+  import { clearOnFix, prefill, readForm, showErrors } from '../../scripts/form';
+  import { showResult } from '../../scripts/enquiry-result';
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-adventure-root]').forEach((root) => {
+      const form = root.querySelector<HTMLFormElement>('[data-adventure-form]')!;
+      (form.elements.namedItem('date') as HTMLInputElement).min = nowInRishikesh().date;
+      prefill(form, ['activity']);
+      const check = () => validateAdventure(readForm(form));
+      // Rendered disabled so a submit before this script runs cannot put personal details in the URL.
+      form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = false;
+      clearOnFix(form, () => { const r = check(); return r.ok ? {} : r.errors; });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const r = check();
+        showErrors(form, r.ok ? {} : r.errors);
+        if (r.ok) showResult(root, form, adventureMessage(r.data));
+      });
+    });
+  });
+</script>

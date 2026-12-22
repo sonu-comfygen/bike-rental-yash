@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import RentalListing from '../components/vehicles/RentalListing.astro';
+import { rentalFaqs } from '../data/faqs';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+const description = 'Scooty on rent in Rishikesh by the day, for the ghats, cafés and Tapovan. No gears, no clutch. Pick up in Mayakund and ask us for today’s rate.';
+const schema = [
+  serviceSchema(Astro.site!, 'Scooty rental in Rishikesh', description, '/scooty-rentals'),
+  breadcrumbSchema(Astro.site!, [{ label: 'Home', href: '/' }, { label: 'Scooty rentals', href: '/scooty-rentals' }]),
+  faqSchema(rentalFaqs),
+];
+---
+<Layout title="Scooty Rental in Rishikesh: Scooty on Rent by the Day" description={description} image="ram-jhula" schema={schema} whatsappText="Hello Mr. Yash, I'd like to rent a scooty in Rishikesh.">
+  <PageHero title="Scooty rental in Rishikesh" lead="No gears and no clutch. The easy way between the ghats, the bridges and Tapovan." photo="ram-jhula" crumbs={[{ label: 'Home', href: '/' }, { label: 'Scooty rentals' }]} />
+  <RentalListing
+    type="scooty"
+    heading="Scooties for Rent"
+    intro="All of these are automatic. If two of you are heading uphill, ask for the 125. For town and the ghats, any of them will do."
+    other={{ href: '/bike-rentals', photo: 'himalayan', title: 'Going Further Than Town?', text: 'For a full day up the gorge, a geared bike has the brakes, wheels and pull that long hill roads ask for.', link: 'See Bikes' }}
+    closing={{ title: 'Tell us your', accent: 'dates', text: 'We reply with which scooty is free, the rent and the deposit. Nothing is booked until you agree.' }}
+  />
+</Layout>

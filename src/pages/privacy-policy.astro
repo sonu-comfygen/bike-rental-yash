@@ -1,0 +1,47 @@
+---
+/* Draft, to be reviewed by the owner before launch. */
+import Layout from '../layouts/Layout.astro';
+import LegalPage, { type LegalSection } from '../components/company/LegalPage.astro';
+import { business, telHref } from '../data/business';
+import { breadcrumbSchema } from '../lib/schema';
+
+const sections: LegalSection[] = [
+  { id: 'who', title: 'Who we are', body: [
+    `This site belongs to ${business.name}, a bike and scooty rental desk in ${business.address.locality}, ${business.address.region}, listed on Google as ${business.googleName}. In this policy, “we” means that business.`,
+  ] },
+  { id: 'forms', title: 'What the forms do', body: [
+    'The enquiry forms do not send your details to this website or save them in a database. Your browser turns what you typed into a text message and opens WhatsApp with that message filled in. You can also choose to send it as an SMS, or copy it.',
+    'We receive your details only if you press send in WhatsApp or your SMS app. If you close the app without sending, we get nothing.',
+  ] },
+  { id: 'details', title: 'What we receive if you send it', body: ['The message contains only what you filled in and can read before sending:'], list: [
+    'Your name and mobile number',
+    'The vehicle or activity, your dates, and the number of people for an activity',
+    'Your email and any note, if you added them',
+  ] },
+  { id: 'use', title: 'How we use it', body: [
+    'We use your message to reply, to check what is available and to arrange your rental or activity. If you ask us to arrange an activity, its operator may need some of the same details.',
+    'Your message stays in our WhatsApp or SMS conversation, as any message does. To ask what we hold, to correct it or to have it deleted, call or message us. Some records may need to be kept where the law requires it.',
+    'Please do not send photos of your licence or ID through the note field. We will tell you what we need to see.',
+  ] },
+  { id: 'whatsapp', title: 'WhatsApp, SMS and phone calls', body: [
+    'Links to WhatsApp take you to a service run by Meta. When the link opens, the text of your message is passed to WhatsApp, under <a href="https://www.whatsapp.com/legal/privacy-policy" target="_blank" rel="noopener">WhatsApp’s own privacy policy</a>. SMS and calls go through your phone network.',
+  ] },
+  { id: 'maps', title: 'Google Maps', body: [
+    'Every page has a map near the bottom, and some have a larger one. Your browser loads it from Google when you scroll near it. Google then receives your IP address and browser details and may set its own cookies, under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. Links for directions open Google Maps in a new tab.',
+  ] },
+  { id: 'cookies', title: 'Cookies and tracking', body: [
+    'This site sets no cookies of its own and has no analytics, advertising or tracking code. If you tap the heart on a vehicle, that choice is saved in your own browser and never sent to us. Fonts and photos come from the site itself.',
+    'To return you to the right place when you go back, your browser remembers how far you scrolled. That note stays in your browser tab and is not sent to us.',
+    'When you pick a vehicle, an activity or dates, they may appear in the page address so the next page can fill them in. Your name, number and email are not put there. If you share that link, the choices go with it.',
+  ] },
+  { id: 'hosting', title: 'Website hosting', body: [
+    'Like any website, this one is delivered by a hosting company. Its servers may keep short technical logs, such as IP address, time and page requested, to run and protect the service.',
+  ] },
+  { id: 'changes', title: 'Changes to this policy', body: [
+    `If the way the site works changes, we will update this page and the date at the top. For any privacy question, call <a href="${telHref}">${business.phone.display}</a>.`,
+  ] },
+];
+---
+<Layout title="Privacy policy" description={`How the ${business.name} website handles your details: what the enquiry forms do, what we receive, and what Google Maps and WhatsApp load.`} solidHeader schema={[breadcrumbSchema(Astro.site!, [{ label: 'Home', href: '/' }, { label: 'Privacy policy', href: '/privacy-policy' }])]}>
+  <LegalPage title="Privacy Policy" lead="The short version: this site does not store what you type. Your details reach us only when you press send in WhatsApp or SMS." updated="22 December 2026" sections={sections} />
+</Layout>

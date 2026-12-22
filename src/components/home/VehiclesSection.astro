@@ -1,0 +1,71 @@
+---
+/** Popular rentals: filter pills over a snap carousel, two cards wide on phones and four on desktop. */
+import { ArrowRight, ChevronLeft, ChevronRight } from '@lucide/astro';
+import { fleetConfirmed, fleetNotice, vehicles } from '../../data/vehicles';
+import VehicleCard from '../vehicles/VehicleCard.astro';
+import VehicleFilters from '../vehicles/VehicleFilters.astro';
+---
+<section id="vehicles" aria-labelledby="vehicles-title" class="section overflow-x-clip">
+  <div class="wrap" data-vehicle-list data-vehicle-carousel>
+    <div class="flex flex-wrap items-center justify-between gap-x-8">
+      <h2 id="vehicles-title" class="display d2">Popular Bike &amp; Scooty Rentals</h2>
+      <a href="/bike-rentals" data-view-all class="inline-flex min-h-11 items-center gap-2 font-bold text-rust hover:underline">View All Vehicles<ArrowRight size={20} stroke-width={2} class="arrow transition-transform duration-300" aria-hidden="true" /></a>
+    </div>
+    {!fleetConfirmed && <p class="mt-1 text-[.9375rem] text-ink-2">{fleetNotice}</p>}
+    <div class="mt-5"><VehicleFilters /></div>
+    <div class="relative mt-3">
+      <div class="track" data-vehicle-track data-reveal-group role="group" aria-label="Vehicles, scroll sideways for more" tabindex="0">
+        {vehicles.map((v) => <VehicleCard vehicle={v} />)}
+      </div>
+      <button type="button" class="nav prev" data-vehicle-prev aria-label="Previous vehicles"><ChevronLeft size={22} stroke-width={2.25} aria-hidden="true" /></button>
+      <button type="button" class="nav next" data-vehicle-next aria-label="Next vehicles"><ChevronRight size={22} stroke-width={2.25} aria-hidden="true" /></button>
+    </div>
+  </div>
+</section>
+<style>
+  .track {
+    --gap: 12px; --show: 1;
+    display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--show) - 1) * var(--gap)) / var(--show)); gap: var(--gap);
+    margin-inline: -20px; padding: 8px 20px 28px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none;
+  }
+  .track > :global(*) { scroll-snap-align: start; }
+  @media (min-width: 340px) { .track { --show: 2; } }
+  @media (min-width: 768px) { .track { --gap: 20px; --show: 3; margin-inline: -12px; padding-inline: 12px; scroll-padding-inline: 12px; } }
+  @media (min-width: 1024px) { .track { --show: 4; } }
+  .nav { display: none; position: absolute; top: calc(50% - 32px); width: 44px; height: 44px; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgb(30 30 30 / .28); transition: background-color .2s, opacity .2s; }
+  .nav:hover { background: var(--color-amber); }
+  .nav[aria-disabled='true'] { opacity: .45; background: #fff; cursor: default; }
+  .prev { left: -24px; }
+  .next { right: -24px; }
+  @media (min-width: 768px) { .nav { display: grid; } }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-vehicle-carousel]').forEach((root) => {
+      const track = root.querySelector<HTMLElement>('[data-vehicle-track]')!;
+      const prev = root.querySelector<HTMLButtonElement>('[data-vehicle-prev]')!;
+      const next = root.querySelector<HTMLButtonElement>('[data-vehicle-next]')!;
+      const viewAll = root.querySelector<HTMLAnchorElement>('[data-view-all]')!;
+      const max = () => track.scrollWidth - track.clientWidth;
+      // aria-disabled, not disabled: reaching the end must not throw keyboard focus away.
+      const sync = () => {
+        prev.setAttribute('aria-disabled', String(track.scrollLeft <= 2));
+        next.setAttribute('aria-disabled', String(track.scrollLeft >= max() - 2));
+        prev.hidden = next.hidden = max() <= 2;
+      };
+      const go = (dir: number) => {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollBy({ left: dir * track.clientWidth * 0.95, behavior: calm ? 'instant' : 'smooth' });
+      };
+      prev.onclick = () => { if (prev.ariaDisabled !== 'true') go(-1); };
+      next.onclick = () => { if (next.ariaDisabled !== 'true') go(1); };
+      track.addEventListener('scroll', sync, { passive: true });
+      new ResizeObserver(sync).observe(track);
+      root.addEventListener('vehicles:change', (e) => {
+        viewAll.setAttribute('href', (e as CustomEvent<string>).detail === 'type=scooty' ? '/scooty-rentals' : '/bike-rentals');
+        sync();
+      });
+      sync();
+    });
+  });
+</script>

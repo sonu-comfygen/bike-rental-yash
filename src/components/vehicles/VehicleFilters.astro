@@ -1,0 +1,17 @@
+---
+/**
+ * Fleet filter buttons. Put inside a [data-vehicle-list] with the VehicleCards; no props.
+ * <section data-vehicle-list><VehicleFilters /><div data-reveal-group>…cards…</div></section>
+ */
+import { vehicles } from '../../data/vehicles';
+import FilterChips from './FilterChips.astro';
+const chips = [
+  { value: 'all', label: 'All Vehicles' },
+  { value: 'type=bike', label: 'Bikes' },
+  { value: 'type=scooty', label: 'Scooties' },
+  { value: 'tier=budget', label: 'Budget Friendly' },
+  { value: 'tier=premium', label: 'Premium Bikes' },
+];
+---
+<FilterChips chips={chips} total={vehicles.length} hideCount />
+<script>import './vehicle-list';</script>

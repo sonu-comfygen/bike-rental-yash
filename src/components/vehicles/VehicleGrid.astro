@@ -1,0 +1,16 @@
+---
+/** Regular card grid: one column under 340px, two on phones and tablets, four on desktop. */
+import type { Vehicle } from '../../data/vehicles';
+import VehicleCard from './VehicleCard.astro';
+interface Props { items: Vehicle[] }
+---
+<div class="vehicle-grid" data-reveal-group>
+  {Astro.props.items.map((v) => <VehicleCard vehicle={v} />)}
+  <slot />
+</div>
+<style>
+  .vehicle-grid { display: grid; gap: 12px; }
+  @media (min-width: 340px) { .vehicle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 768px) { .vehicle-grid { gap: 20px; } }
+  @media (min-width: 1024px) { .vehicle-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
