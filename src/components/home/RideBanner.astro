@@ -24,7 +24,7 @@ import Photo from '../ui/Photo.astro';
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .ride { view-timeline: --ride; }
-      .frame { animation: open linear both; animation-timeline: --ride; animation-range: entry 25% cover 48%; }
+      .frame { animation: open linear both; --timeline: --ride; animation-timeline: var(--timeline); animation-range: entry 25% cover 48%; }
     }
   }
   @keyframes open { from { clip-path: inset(9% 11% round 28px); } to { clip-path: inset(0 0 round 0px); } }

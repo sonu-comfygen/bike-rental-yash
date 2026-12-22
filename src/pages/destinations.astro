@@ -72,7 +72,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Destinations', href: '/d
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .line i { animation: draw linear both; animation-timeline: --road; animation-range: entry 50% exit 50%; }
+      .line i { animation: draw linear both; --timeline: --road; animation-timeline: var(--timeline); animation-range: entry 50% exit 50%; }
     }
   }
   @keyframes draw { from { transform: scaleY(0); } }

@@ -12,6 +12,7 @@ Target: the Mr. Yash reference UI supplied by the owner (desktop and phone mock-
 - **Photos:** real, openly licensed photos from `src/data/photos.ts`. The ZIP crops are low-resolution AI concepts and are not published.
 - **Truth:** the reference contains sample figures (100+ vehicles, 4.8 from 500+, 5,000+ travellers, 24/7 support, prices, named reviews, email, phone, video). None are used. Only facts in `src/data` appear.
 - **Scroll moments:** hero mist, ride banner opening to full width, the bike on How It Works, the river road on /destinations. Keep it to these.
+- **Scroll-linked CSS:** always write `--timeline: view(); animation-timeline: var(--timeline);`. With a plain value the production CSS minifier folds it into the `animation` shorthand, which browsers reject. Check these in `npm run preview`, not only in dev.
 - **Motion:** `data-reveal`, `data-reveal-group`, `.drift`, `.arrow`, hero zoom and word reveal, card photo zoom, chips and lightbox transitions. Transform, opacity and clip-path only. Reduced motion respected.
 - **Mobile:** own layout. Bottom tab bar (Home, Book, Chat, Call), 2-up compact vehicle cards, drawer menu. From 320px, touch targets 44px, no horizontal overflow.
 - **Copy:** plain, no exclamation marks, no hype, no em dashes.

@@ -117,7 +117,7 @@
   .word-mask:not([data-shown]) > span { transform: translateY(115%); }
   /* Scroll-linked image drift, off the main thread. Parent needs overflow hidden. */
   @supports (animation-timeline: view()) {
-    .drift { animation: drift linear both; animation-timeline: view(); will-change: transform; }
+    .drift { animation: drift linear both; --timeline: view(); animation-timeline: var(--timeline); will-change: transform; }
     @keyframes drift { from { transform: scale(1.14) translateY(-4%); } to { transform: scale(1.14) translateY(4%); } }
   }
 }

@@ -51,7 +51,7 @@ const stats = [
   .mist i { --tile: 900px; position: absolute; left: 0; width: calc(100% + var(--tile)); height: calc(var(--tile) * .3); background: url('/mist.webp') repeat-x 0 0 / var(--tile) 100%; }
   .mist .far { top: 34%; opacity: .45; }
   .mist .near { --tile: 1300px; bottom: 4%; opacity: .6; }
-  .melt { display: none; background: linear-gradient(to top, rgb(253 249 243 / .95), rgb(253 249 243 / .55) 35%, rgb(253 249 243 / 0) 80%); }
+  .melt { opacity: 0; background: linear-gradient(to top, rgb(253 249 243 / .95), rgb(253 249 243 / .55) 35%, rgb(253 249 243 / 0) 80%); }
   .hero-title { font-size: clamp(2.125rem, 9.4vw, 4.25rem); line-height: 1.1; }
   .mask { display: inline-block; overflow: hidden; padding: .06em .12em .06em .04em; margin: -.06em -.12em -.06em -.04em; vertical-align: top; }
   .word { display: inline-block; }
@@ -93,13 +93,13 @@ const stats = [
   /* The headline drifts up and thins out as you leave the first screen */
   @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
     @supports (animation-timeline: scroll()) {
-      .leave { animation: leave linear both; animation-timeline: scroll(root); animation-range: 80px 620px; }
+      .leave { animation: leave linear both; --timeline: scroll(root); animation-timeline: var(--timeline); animation-range: 80px 620px; }
       /* Mist rises over the photo as the first screen scrolls away */
-      .melt { display: block; animation: melt linear both; animation-timeline: scroll(root); animation-range: 60px 640px; }
+      .melt { animation: melt linear both; --timeline: scroll(root); animation-timeline: var(--timeline); animation-range: 60px 640px; }
     }
   }
   @keyframes mist { to { transform: translateX(calc(var(--tile) * -1)); } }
-  @keyframes melt { from { opacity: 0; transform: translateY(40%); } }
+  @keyframes melt { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
   @keyframes leave { to { opacity: .15; transform: translateY(90px); } }
   @keyframes zoom { from { transform: scale(1.1); } }
   @keyframes word { from { transform: translateY(115%); } }
