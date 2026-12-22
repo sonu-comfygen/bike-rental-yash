@@ -10,14 +10,14 @@ const message = [`Hello ${business.name}, before I pay for ${a.phrase} I'd like 
 ---
 <section class="section bg-paper-2">
   <div class="wrap grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-    <div class="card !rounded-[16px] p-6 sm:p-8">
+    <div class="card !rounded-panel p-6 sm:p-8">
       <h2 class="display d2">Good to Know</h2>
       <ul class="mt-4">
         {a.goodToKnow.map((g) => <li class="border-t border-ink/10 py-4 first:border-t-0">{g}</li>)}
       </ul>
       <p class="mt-2 border-t border-ink/10 pt-4 text-sm text-ink-2">This is general advice. The operator’s own rules apply on the day, and they decide who can take part.</p>
     </div>
-    <div data-reveal="rise" class="flex flex-col rounded-[16px] bg-pine-900 p-6 text-ivory sm:p-8">
+    <div data-reveal="rise" class="flex flex-col rounded-panel bg-pine-900 p-6 text-ivory sm:p-8">
       <h2 class="display d2">Ask Before You Pay</h2>
       <p class="mt-1 text-ivory-2">Get these answered in writing, from us or from the operator.</p>
       <ul class="mb-6 mt-4">

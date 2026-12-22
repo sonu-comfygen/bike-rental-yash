@@ -60,7 +60,7 @@ const others = activities.filter((x) => x.slug !== a.slug);
         <p class="lead mt-4">{a.overview[0]}</p>
         {a.overview.slice(1).map((p) => <p class="mt-4 text-ink-2">{p}</p>)}
       </div>
-      <dl class="card self-start !rounded-[16px] px-6 py-2 sm:px-8">
+      <dl class="self-start border-t border-ink/20">
         {a.highlights.map((h) => (
           <div class="border-b border-ink/10 py-5 last:border-b-0">
             <dt class="display d3">{h.title}</dt>
@@ -75,7 +75,7 @@ const others = activities.filter((x) => x.slug !== a.slug);
 
   <BeforeYouPay activity={a} />
 
-  <section class="pt-12 lg:pt-[72px]" aria-labelledby="faq-title">
+  <section class="pt-14 lg:pt-[104px]" aria-labelledby="faq-title">
     <div class="wrap grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
       <h2 id="faq-title" class="display d2">Common Questions</h2>
       <Faqs items={a.faqs} />
@@ -101,5 +101,5 @@ const others = activities.filter((x) => x.slug !== a.slug);
     </div>
   </section>
 
-  <div class="pt-12 lg:pt-[72px]"><RideBand /></div>
+  <div class="pt-14 lg:pt-[104px]"><RideBand /></div>
 </Layout>

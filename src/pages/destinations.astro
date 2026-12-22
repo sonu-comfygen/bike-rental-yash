@@ -14,34 +14,34 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Destinations', href: '/d
   image="lakshman-jhula"
   schema={[breadcrumbSchema(Astro.site!, crumbs)]}
 >
-  <PageHero title="Explore Rishikesh" lead="Seven places to ride to, from the ghats in town to the gorge road north." photo="about" crumbs={[{ label: 'Home', href: '/' }, { label: 'Destinations' }]} />
+  <PageHero title="Explore Rishikesh" lead="Seven places to ride to, from the ghats in town to the gorge road north." photo="ram-jhula" crumbs={[{ label: 'Home', href: '/' }, { label: 'Destinations' }]} />
 
   <section class="section" aria-labelledby="places-title">
     <div class="wrap">
-      <h2 id="places-title" class="display d2">Places to Ride To</h2>
-      <p class="mt-1 max-w-[70ch] text-ink-2">You ride to these yourself. They are not guided tours. Each link opens the route from our shop in Google Maps, so check the time and road conditions there.</p>
-      <ul class="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div class="mx-auto max-w-[60ch] md:text-center">
+        <h2 id="places-title" class="display d2">Follow the River Up</h2>
+        <p class="mt-3 text-ink-2">Seven stops in order, heading upstream. You ride to these yourself. They are not guided tours. Each link opens the route from our shop in Google Maps, so check the time and road conditions there.</p>
+      </div>
+      <ol class="road">
+        <li class="line" role="presentation" aria-hidden="true"><i></i></li>
         {destinations.map((d, i) => (
-          <li id={d.photo} class:list={['place card scroll-mt-28 overflow-hidden', i === 0 ? 'md:col-span-2 md:grid md:grid-cols-[1.5fr_1fr] lg:col-span-3' : 'flex flex-col']}>
-            <div class:list={['overflow-hidden bg-sand', i === 0 ? 'aspect-[4/3] md:aspect-auto md:min-h-[340px]' : 'aspect-[3/2]']}>
-              <div data-reveal="clip" class:list={['h-full', i === 0 && 'md:relative']}>
-                <Photo name={d.photo} sizes={i === 0 ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 1024px) 410px, (min-width: 768px) 50vw, 100vw'} class={`h-full w-full object-cover ${i === 0 ? 'md:absolute md:inset-0' : ''}`} />
-              </div>
-            </div>
-            <div class:list={['flex flex-1 flex-col p-5', i === 0 && 'md:justify-center md:p-8']}>
-              <h3 class:list={['display', i === 0 ? 'd2' : 'text-[1.5rem]']}>{d.name}</h3>
-              <p class="mb-4 mt-2 text-ink-2">{d.summary}</p>
-              <a href={maps.routeTo(d.mapsQuery)} target="_blank" rel="noopener" class="btn btn-ghost mt-auto self-start">Explore Location<ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" /><span class="sr-only">: {d.name}, opens Google Maps in a new tab</span></a>
+          <li id={d.photo} class="stop scroll-mt-28">
+            <div class="shot" data-reveal="clip"><Photo name={d.photo} sizes="(min-width: 768px) 46vw, 90vw" class="drift h-full w-full object-cover" /></div>
+            <span class="pin" aria-hidden="true">{i + 1}</span>
+            <div class="words">
+              <h3 class="display d2">{d.name}</h3>
+              <p class="mb-5 mt-3 max-w-[42ch] text-lg text-ink-2">{d.summary}</p>
+              <a href={maps.routeTo(d.mapsQuery)} target="_blank" rel="noopener" class="btn btn-ghost">Explore Location<ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" /><span class="sr-only">: {d.name}, opens Google Maps in a new tab</span></a>
             </div>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   </section>
 
-  <section class="pb-12 lg:pb-[72px]" aria-labelledby="ride-title">
+  <section class="pb-14 lg:pb-[104px]" aria-labelledby="ride-title">
     <div class="wrap">
-      <div class="relative isolate overflow-hidden rounded-[16px] bg-pine-950 px-6 py-12 text-ivory sm:px-10 lg:py-16">
+      <div class="relative isolate overflow-hidden rounded-panel bg-pine-950 px-6 py-12 text-ivory sm:px-10 lg:py-16">
         <div class="absolute inset-0 -z-20"><Photo name="cta" sizes="(min-width: 1320px) 1256px, 100vw" class="drift h-full w-full object-cover" /></div>
         <div class="absolute inset-0 -z-10" style="background:linear-gradient(to right, rgb(10 42 32 / .94), rgb(10 42 32 / .72) 55%, rgb(10 42 32 / .25))"></div>
         <h2 id="ride-title" class="display d2 slant max-w-[18ch]">Pick a place. <span class="text-amber">Pick a bike.</span></h2>
@@ -55,5 +55,25 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Destinations', href: '/d
   </section>
 </Layout>
 <style>
-  .place:target { outline: 3px solid var(--color-amber); outline-offset: 3px; }
+  /* The orange road is drawn down the page as you scroll from stop to stop */
+  .road { position: relative; display: grid; gap: 56px; margin-top: 48px; view-timeline: --road; }
+  .line { position: absolute; inset: 0 auto 0 17px; width: 3px; background: rgb(30 30 30 / .14); }
+  .line i { position: absolute; inset: 0; background: var(--color-amber); transform-origin: top; }
+  .stop { position: relative; display: grid; gap: 20px; padding-left: 52px; }
+  .shot { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-panel); background: var(--color-sand); }
+  .pin { position: absolute; left: 0; top: 24px; display: grid; width: 37px; height: 37px; place-items: center; border-radius: 50%; background: var(--color-pine-900); color: var(--color-ivory); font-family: var(--font-display); font-weight: 600; box-shadow: 0 0 0 6px var(--color-paper); }
+  .stop:target .shot { outline: 3px solid var(--color-amber); outline-offset: 4px; }
+  @media (min-width: 768px) {
+    .road { gap: 88px; margin-top: 72px; }
+    .line { left: calc(50% - 1.5px); }
+    .stop { grid-template-columns: 1fr 1fr; gap: 128px; align-items: center; padding: 0; }
+    .stop:nth-child(odd) .shot { order: 2; }
+    .pin { left: calc(50% - 28px); top: calc(50% - 28px); width: 56px; height: 56px; font-size: 1.375rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .line i { animation: draw linear both; animation-timeline: --road; animation-range: entry 50% exit 50%; }
+    }
+  }
+  @keyframes draw { from { transform: scaleY(0); } }
 </style>

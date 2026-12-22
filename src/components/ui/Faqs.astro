@@ -6,11 +6,11 @@ interface Props { items: Faq[] }
 ---
 <div class="border-t border-ink/20">
   {Astro.props.items.map((f) => (
-    <details class="group border-b border-ink/20">
-      <summary class="flex min-h-16 list-none items-center justify-between gap-6 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-        {f.q}<Plus size={20} stroke-width={1.75} class="flex-none transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
+    <details class="faq group border-b border-ink/20">
+      <summary class="flex min-h-[76px] list-none items-center justify-between gap-6 py-5 text-lg font-semibold leading-snug lg:text-xl [&::-webkit-details-marker]:hidden">
+        {f.q}<span class="grid size-10 flex-none place-items-center rounded-full border border-ink/25 transition-colors duration-300 group-open:border-amber group-open:bg-amber group-hover:border-ink"><Plus size={20} stroke-width={1.75} class="transition-transform duration-300 group-open:rotate-45" aria-hidden="true" /></span>
       </summary>
-      <p class="max-w-[62ch] pb-6 text-ink-2">{f.a}</p>
+      <p class="max-w-[62ch] pb-7 text-ink-2">{f.a}</p>
     </details>
   ))}
 </div>

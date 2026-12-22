@@ -35,7 +35,7 @@ const noun = type === 'bike' ? 'bike' : 'scooty';
       <div class="mt-5">
         <VehicleGrid items={items}>
           {items.length % 4 === 3 && (
-            <a href={`/contact?vehicle=any-${noun}#enquiry`} data-carry class="order-1 flex flex-col justify-between gap-6 rounded-[12px] bg-pine-900 p-4 text-ivory lg:p-6">
+            <a href={`/contact?vehicle=any-${noun}#enquiry`} data-carry class="order-1 flex flex-col justify-between gap-6 rounded-card bg-pine-900 p-4 text-ivory lg:p-6">
               <MessageCircleQuestion size={32} stroke-width={1.5} class="flex-none text-amber" aria-hidden="true" />
               <span><span class="display d3 block">Not Sure Which One?</span><span class="mt-1 block text-[.9375rem] leading-normal text-ivory-2">Send your dates and we will suggest one.</span></span>
               <span class="inline-flex items-center gap-2 font-bold">Ask Us<ArrowRight size={18} stroke-width={2} class="text-amber" aria-hidden="true" /></span>
@@ -47,7 +47,7 @@ const noun = type === 'bike' ? 'bike' : 'scooty';
   </div>
 </section>
 
-<section class="pb-12 lg:pb-[72px]" aria-labelledby="other-title">
+<section class="pb-14 lg:pb-[104px]" aria-labelledby="other-title">
   <div class="wrap">
     <div class="band">
       <div class="band-photo" data-reveal="wipe"><Photo name={other.photo} alt="" sizes="(min-width: 768px) 800px, 100vw" class="h-full w-full object-cover" /></div>

@@ -1,5 +1,5 @@
 ---
-/** One row of five thumbnails per filter. The viewer steps through the whole filtered set. */
+/** One large photo and four small ones per filter. The viewer steps through the whole filtered set. */
 import { ArrowRight } from '@lucide/astro';
 import type { PhotoKey } from '../../data/photos';
 import PhotoLink from '../adventure/PhotoLink.astro';
@@ -29,7 +29,7 @@ const items: [PhotoKey, ...string[]][] = [
     </div>
     <div id="gallery-photos" data-lightbox-group data-reveal-group="clip" class="photos mt-4">
       {items.map(([name, ...tags], i) => (
-        <PhotoLink name={name} data-tags={tags.join(' ')} hidden={i > 4} sizes="(min-width: 768px) 20vw, 50vw">
+        <PhotoLink name={name} data-tags={tags.join(' ')} hidden={i > 4} sizes={i === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}>
           <span data-more class="more" hidden={i !== 4} aria-hidden="true">+{items.length - 5}</span>
         </PhotoLink>
       ))}
@@ -46,8 +46,8 @@ const items: [PhotoKey, ...string[]][] = [
   .photos > :global(a) { aspect-ratio: 4 / 3; }
   .photos > :global(a:nth-child(1 of :not([hidden]))) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
   @media (min-width: 768px) {
-    .photos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-    .photos > :global(a:nth-child(1 of :not([hidden]))) { grid-column: auto; aspect-ratio: 4 / 3; }
+    .photos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .photos > :global(a:nth-child(1 of :not([hidden]))) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
   }
   .more { position: absolute; right: 8px; bottom: 8px; border-radius: 6px; background: var(--color-pine-950); padding: 4px 10px; color: var(--color-ivory); font-size: .875rem; font-weight: 700; }
 </style>

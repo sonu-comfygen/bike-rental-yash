@@ -5,7 +5,7 @@ import AdventureCard from '../adventure/AdventureCard.astro';
 const order = ['river-rafting', 'bungee-jumping', 'camping'];
 const sorted = [...activities].sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
 ---
-<section aria-labelledby="adventure-title" class="section">
+<section aria-labelledby="adventure-title" class="section bg-paper-2">
   <div class="wrap">
     <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-1">
       <div>
@@ -14,8 +14,20 @@ const sorted = [...activities].sort((a, b) => order.indexOf(a.slug) - order.inde
       </div>
       <a href="/adventure" class="inline-flex min-h-11 items-center gap-2 font-semibold text-rust hover:underline">View All Activities<ArrowRight size={20} stroke-width={1.75} class="arrow transition-transform" aria-hidden="true" /></a>
     </div>
-    <div data-reveal-group="clip" class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-      {sorted.map((a, i) => <div class:list={[i === 0 && 'md:max-lg:col-span-2']}><AdventureCard activity={a} /></div>)}
+    <div data-reveal-group="clip" class="panels mt-8">
+      {sorted.map((a, i) => <div class={i === 0 ? 'wide' : undefined}><AdventureCard activity={a} /></div>)}
     </div>
   </div>
 </section>
+<style>
+  .panels { display: grid; gap: 16px; }
+  @media (min-width: 768px) { .panels { grid-template-columns: 1fr 1fr; } .panels > .wide { grid-column: 1 / -1; } }
+  /* Desktop: one panel is open, and pointing at or tabbing to another opens that one */
+  @media (min-width: 1024px) {
+    .panels { display: flex; gap: 20px; height: 500px; }
+    .panels > * { flex: 1 1 0; min-width: 0; transition: flex-grow .6s var(--ease-road); }
+    .panels > .wide { flex-grow: 2; }
+    .panels:has(> :is(:hover, :focus-within)) > * { flex-grow: 1; }
+    .panels > :is(:hover, :focus-within) { flex-grow: 2 !important; }
+  }
+</style>

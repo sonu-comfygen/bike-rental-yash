@@ -26,7 +26,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 <MobileNavigation isActive={isActive} />
 
 <style>
-  .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-pine-900); opacity: 0; transition: opacity .3s; }
+  .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(15 61 46 / .97); opacity: 0; transition: opacity .3s, transform .4s var(--ease-road); }
+  /* Wide screens: the bar lifts off the edges and floats */
+  @media (min-width: 768px) {
+    .site-header::before { inset: 4px 16px; border-radius: 18px; box-shadow: 0 16px 36px -18px rgb(10 42 32 / .7); transform: translateY(-10px); }
+    .site-header[data-solid]::before, .site-header[data-scrolled]::before { transform: none; }
+  }
   .site-header[data-solid]::before, .site-header[data-scrolled]::before { opacity: 1; }
   .nav-link { position: relative; display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; font-weight: 600; font-size: .9375rem; }
   .nav-link::after { content: ''; position: absolute; inset: auto 0 4px; height: 3px; background: var(--color-amber); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease-road); }

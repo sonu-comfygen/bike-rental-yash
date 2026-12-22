@@ -1,38 +1,46 @@
 ---
-/** Six short reasons with line icons, as in the reference. Each icon is uncovered once, left to right. */
+/** Six reasons as a ruled list beside one tall photo. Every line repeats something the site already states. */
 import { ReceiptIndianRupee, CalendarCheck, Headset, MapPinned, MountainSnow, Wrench } from '@lucide/astro';
+import Photo from '../ui/Photo.astro';
+import { business } from '../../data/business';
 const reasons = [
-  { icon: Wrench, a: 'Well-Maintained', b: 'Vehicles' },
-  { icon: ReceiptIndianRupee, a: 'Affordable', b: 'Pricing' },
-  { icon: CalendarCheck, a: 'Easy', b: 'Booking' },
-  { icon: MapPinned, a: 'Local', b: 'Assistance' },
-  { icon: MountainSnow, a: 'Adventure', b: 'Experiences' },
-  { icon: Headset, a: 'Customer', b: 'Support' },
+  { icon: Wrench, t: 'Well-Maintained Vehicles', d: 'Check the brakes, lights and tyres with us before you ride.' },
+  { icon: ReceiptIndianRupee, t: 'Affordable Pricing', d: 'You hear the rent and the deposit before you agree to anything.' },
+  { icon: CalendarCheck, t: 'Easy Booking', d: 'Send your dates on WhatsApp. We reply, then you confirm.' },
+  { icon: MapPinned, t: 'Local Assistance', d: 'Our desk is in Mayakund, on the road that follows the Ganga.' },
+  { icon: MountainSnow, t: 'Adventure Experiences', d: 'We help you arrange rafting and camping as well.' },
+  { icon: Headset, t: 'Customer Support', d: `Call or message ${business.phone.display}.` },
 ];
 ---
-<section aria-labelledby="why-title" class="pb-6 pt-10 lg:pb-8 lg:pt-14">
-  <div class="wrap">
-    <h2 id="why-title" class="display d2">Why Choose Mr. Yash?</h2>
-    <div data-reveal="wipe" class="w-40 lg:w-52">
-      <svg viewBox="0 0 208 12" class="block w-full text-amber" fill="currentColor" aria-hidden="true"><path d="M2 8.5C46 3.2 128-.6 206 2.4c-60 .2-122 2.6-168 7.4-12 1.3-24 2-36-1.3Z" /></svg>
+<section aria-labelledby="why-title" class="section">
+  <div class="wrap why">
+    <div class="photo" data-reveal="clip"><Photo name="lakshman-jhula" sizes="(min-width: 1024px) 520px, 100vw" class="drift h-full w-full object-cover" /></div>
+    <div>
+      <h2 id="why-title" class="display d2">Why Choose Mr. Yash?</h2>
+      <div data-reveal="wipe" class="mt-1 w-40 lg:w-64">
+        <svg viewBox="0 0 208 12" class="block w-full text-amber" fill="currentColor" aria-hidden="true"><path d="M2 8.5C46 3.2 128-.6 206 2.4c-60 .2-122 2.6-168 7.4-12 1.3-24 2-36-1.3Z" /></svg>
+      </div>
+      <ul class="ruled reasons" data-reveal-group>
+        {reasons.map((r) => (
+          <li>
+            <r.icon size={30} stroke-width={1.5} class="flex-none text-amber" aria-hidden="true" />
+            <div><h3 class="display d3">{r.t}</h3><p class="mt-1 text-ink-2">{r.d}</p></div>
+          </li>
+        ))}
+      </ul>
     </div>
-    <ul class="reasons">
-      {reasons.map((r) => (
-        <li>
-          <div data-reveal="wipe"><r.icon size={40} stroke-width={1.5} class="text-amber" aria-hidden="true" /></div>
-          <h3 class="display d3">{r.a} <br />{r.b}</h3>
-        </li>
-      ))}
-    </ul>
   </div>
 </section>
 <style>
-  .reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 0; margin-top: 24px; }
-  .reasons > li { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-inline: 4px; text-align: center; border-left: 1px solid rgb(30 30 30 / .16); }
-  .reasons > li:nth-child(3n + 1) { border-left: 0; }
-  .reasons h3 { font-size: clamp(.9375rem, .85rem + .4vw, 1.25rem); }
+  .why { display: grid; gap: 32px; }
+  .photo { aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-panel); background: var(--color-sand); }
+  .reasons { margin-top: 24px; }
+  .reasons > li { display: flex; gap: 18px; }
+  @media (min-width: 640px) { .reasons { grid-template-columns: 1fr 1fr; column-gap: 40px; } }
   @media (min-width: 1024px) {
-    .reasons { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 28px; }
-    .reasons > li:nth-child(n + 2) { border-left: 1px solid rgb(30 30 30 / .16); }
+    .why { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; }
+    .photo { aspect-ratio: auto; min-height: 560px; }
+    .reasons { margin-top: 44px; }
+    .reasons > li { flex-direction: column; gap: 14px; padding-block: 24px 28px; }
   }
 </style>

@@ -10,7 +10,7 @@ import { destinations as places } from '../../data/destinations';
 import Photo from '../ui/Photo.astro';
 const order = [...places.keys()].slice(1).concat(0);
 ---
-<section data-places aria-labelledby="explore-title" aria-roledescription="carousel" class="places relative isolate my-8 overflow-hidden bg-pine-950 text-ivory lg:my-11">
+<section data-places aria-labelledby="explore-title" aria-roledescription="carousel" class="places relative isolate overflow-hidden bg-pine-950 text-ivory">
   <div class="absolute inset-0 -z-20" aria-hidden="true">
     {places.map((d, i) => (
       <div data-layer class="layer" hidden={i > 0}><div data-zoom class="zoom"><Photo name={d.photo} alt="" sizes="(min-width: 768px) 100vw, 130vw" widths={[640, 960, 1440, 1920]} class="h-full w-full object-cover" /></div></div>
@@ -68,7 +68,7 @@ const order = [...places.keys()].slice(1).concat(0);
   .layer, .zoom { position: absolute; inset: 0; }
   .zoom { transform-origin: 0 0; }
   .scrim { background: linear-gradient(to top, rgb(10 42 32 / .94), rgb(10 42 32 / .74) 45%, rgb(10 42 32 / .35) 68%, rgb(10 42 32 / .72) 82%, rgb(10 42 32 / .8)); }
-  .inner { display: flex; min-height: 720px; flex-direction: column; padding-block: 32px 24px; }
+  .inner { display: flex; min-height: 720px; flex-direction: column; padding-block: 56px 32px; }
   .panels { display: grid; flex: 1; align-items: end; margin-top: 120px; }
   .panels > * { grid-area: 1 / 1; }
   .tick { display: block; width: 32px; height: 3px; margin-bottom: 12px; background: var(--color-amber); }

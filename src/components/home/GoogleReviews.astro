@@ -7,14 +7,14 @@ import ReviewCard from '../ui/ReviewCard.astro';
 const g = business.google;
 const five = [0, 1, 2, 3, 4];
 ---
-<section aria-labelledby="reviews-title" class="pb-12 lg:pb-[72px]">
+<section aria-labelledby="reviews-title" class="relief section">
   <div class="wrap">
     <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
       <h2 id="reviews-title" class="display d2">What Our Customers Say</h2>
       <a href={g.url} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:underline"><Star size={20} stroke-width={1.75} fill="currentColor" class="text-amber" aria-hidden="true" /><span><strong class="text-lg font-bold">Google {g.rating}/5</strong> ({g.reviewCount} reviews)</span><span class="sr-only"> (opens Google Maps)</span></a>
     </div>
     {reviews.length > 0 ? (
-      <div data-reviews class="relative mt-5">
+      <div data-reviews class="relative mt-8 text-ink">
         <ul data-track class="slides" tabindex="0" aria-label="Customer reviews">{reviews.map((r) => <li><ReviewCard review={r} /></li>)}</ul>
         <div class="mt-4 flex justify-end gap-3">
           <button type="button" data-step="-1" class="arrow-btn" aria-label="Previous reviews"><ChevronLeft size={20} stroke-width={2} aria-hidden="true" /></button>
@@ -22,14 +22,14 @@ const five = [0, 1, 2, 3, 4];
         </div>
       </div>
     ) : (
-      <div class="card summary mt-5" data-reveal="rise">
-        <p class="display text-[4.5rem] !leading-none lg:text-[6rem]" aria-hidden="true">{g.rating}</p>
+      <div class="summary" data-reveal="rise">
+        <p class="display score" aria-hidden="true">{g.rating}</p>
         <div>
           <div class="stars" role="img" aria-label={`${g.rating} out of 5 stars`} style={`--fill:${(g.rating / 5) * 100}%`}>
-            <div class="row text-sand">{five.map(() => <Star size={28} stroke-width={1.5} fill="currentColor" aria-hidden="true" />)}</div>
+            <div class="row text-pine-700">{five.map(() => <Star size={28} stroke-width={1.5} fill="currentColor" aria-hidden="true" />)}</div>
             <div class="row full text-amber">{five.map(() => <Star size={28} stroke-width={1.5} fill="currentColor" aria-hidden="true" />)}</div>
           </div>
-          <p class="mt-3 max-w-[54ch] text-ink-2">Our score on Google from {g.reviewCount} reviews, checked on {g.checkedOn}. We are listed there as {business.shortGoogleName}.</p>
+          <p class="mt-3 max-w-[54ch] text-lg text-ivory-2">Our score on Google from {g.reviewCount} reviews, checked on {g.checkedOn}. We are listed there as {business.shortGoogleName}.</p>
         </div>
         <a href={g.url} target="_blank" rel="noopener" class="btn btn-primary">Read Reviews on Google<ArrowUpRight size={18} stroke-width={2} aria-hidden="true" /><span class="sr-only"> (opens in a new tab)</span></a>
       </div>
@@ -37,14 +37,15 @@ const five = [0, 1, 2, 3, 4];
   </div>
 </section>
 <style>
-  .summary { display: grid; gap: 16px; justify-items: start; padding: 24px; }
+  .summary { display: grid; gap: 20px; justify-items: start; margin-top: 20px; }
+  .score { font-size: clamp(8rem, 22vw, 18rem); font-style: italic; line-height: .86; letter-spacing: -.04em; padding-right: .06em; }
   .stars { position: relative; width: fit-content; }
   .row { display: flex; gap: 4px; }
   .full { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--fill)) 0 0); }
   .slides { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 400px); gap: 20px; padding: 4px 4px 20px; margin-inline: -4px; overflow-x: auto; scroll-snap-type: x mandatory; position: relative; }
   .slides > li { scroll-snap-align: start; }
   .arrow-btn { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: #fff; box-shadow: var(--shadow-card), 0 0 0 1px rgb(30 30 30 / .1); }
-  @media (min-width: 1024px) { .summary { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 48px; padding: 28px 40px; } }
+  @media (min-width: 1024px) { .summary { grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 64px; margin-top: 12px; } }
 </style>
 <script>
   document.addEventListener('astro:page-load', () => {

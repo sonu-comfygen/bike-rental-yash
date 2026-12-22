@@ -15,9 +15,9 @@ const items = [
   <div class="wrap">
     <h2 id="before-title" class="display d2">Before You Rent</h2>
     <p class="mt-1 text-ink-2">Five checks worth making wherever you rent in Rishikesh.</p>
-    <ul class="mt-6 grid gap-3 sm:grid-cols-2 md:gap-5 lg:grid-cols-5" data-reveal-group>
+    <ul class="ruled mt-8 gap-x-8 sm:grid-cols-2 lg:grid-cols-5" data-reveal-group>
       {items.map((i) => (
-        <li class="card flex gap-4 p-4 sm:max-lg:last:col-span-2 lg:block lg:p-5">
+        <li class="flex gap-4 sm:max-lg:last:col-span-2 lg:block">
           <i.icon size={32} stroke-width={1.5} class="flex-none text-amber" aria-hidden="true" />
           <div>
             <h3 class="display d3 lg:mt-3">{i.t}</h3>

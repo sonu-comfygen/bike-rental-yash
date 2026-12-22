@@ -6,7 +6,7 @@ import BookingForm from '../forms/BookingForm.astro';
 import ContactDetails from '../company/ContactDetails.astro';
 import MapEmbed from '../company/MapEmbed.astro';
 ---
-<section class="section" aria-labelledby="home-contact-title">
+<section class="section bg-paper-2" aria-labelledby="home-contact-title">
   <div class="wrap">
     <div class="flex flex-wrap items-end justify-between gap-x-6">
       <div data-reveal="rise">
@@ -15,7 +15,7 @@ import MapEmbed from '../company/MapEmbed.astro';
       </div>
       <a href="/contact" class="inline-flex min-h-11 items-center gap-2 font-semibold text-rust hover:underline">All Contact Details<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></a>
     </div>
-    <div class="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
+    <div class="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-14">
       <div class="flex min-w-0 flex-col">
         <ContactDetails class="sm:grid-cols-2" />
         <MapEmbed class="mt-5 h-[300px] lg:h-auto lg:min-h-[320px] lg:flex-1" />

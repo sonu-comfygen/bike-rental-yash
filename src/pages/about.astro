@@ -32,7 +32,7 @@ const label = (name: string) => name.replace('The road to ', '');
   </PageHero>
 
   <section class="section wrap grid items-center gap-8 lg:grid-cols-2 lg:gap-14" aria-labelledby="story-title">
-    <div class="aspect-[16/10] overflow-hidden rounded-[16px] bg-sand" data-reveal="clip"><Photo name="ganga-road" sizes="(min-width: 1024px) 640px, 100vw" class="drift h-full w-full object-cover" /></div>
+    <div class="aspect-[16/10] overflow-hidden rounded-panel bg-sand" data-reveal="clip"><Photo name="ganga-road" sizes="(min-width: 1024px) 640px, 100vw" class="drift h-full w-full object-cover" /></div>
     <div>
       <h2 id="story-title" class="display d2">The Highway Outside Is the One You Came to Ride</h2>
       <p class="mt-4">We are in Mayakund, where Haridwar Road is also NH 7. Follow it upstream and it climbs out of town with the Ganga beside it, past the raft put-ins at Shivpuri and on to Devprayag.</p>
@@ -43,9 +43,9 @@ const label = (name: string) => name.replace('The road to ', '');
 
   <section class="wrap" aria-labelledby="expect-title">
     <h2 id="expect-title" class="display d2">What You Can Expect From Us</h2>
-    <ul class="mt-6 grid gap-x-0 gap-y-7 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+    <ul class="ruled mt-8 gap-x-10 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
       {expect.map((e) => (
-        <li class="flex gap-4 border-ink/15 lg:flex-col lg:items-center lg:gap-3 lg:border-l lg:px-6 lg:text-center lg:first:border-l-0 sm:max-lg:pr-6">
+        <li class="flex gap-4 lg:flex-col">
           <e.icon size={36} stroke-width={1.75} class="flex-none text-amber" aria-hidden="true" />
           <div><h3 class="display d3">{e.title}</h3><p class="mt-1 text-[.9375rem] text-ink-2">{e.text}</p></div>
         </li>
@@ -59,7 +59,7 @@ const label = (name: string) => name.replace('The road to ', '');
     <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-group>
       {services.map((s) => (
         <li>
-          <a href={s.href} class="tile h-[210px] sm:h-[260px]">
+          <a href={s.href} class="tile h-[230px] sm:h-[380px]">
             <Photo name={s.photo} sizes="(min-width: 1024px) 310px, 50vw" alt="" class="h-full w-full object-cover" />
             <span class="veil">
               <span class="min-w-0"><span class="display d3 block">{s.title}</span><span class="block text-sm max-sm:hidden">{s.text}</span></span>
@@ -72,9 +72,9 @@ const label = (name: string) => name.replace('The road to ', '');
   </section>
 
   <section class="wrap" aria-labelledby="rating-title">
-    <div class="grid overflow-hidden rounded-[16px] bg-pine-900 text-ivory md:grid-cols-[1.1fr_1fr]">
+    <div class="grid overflow-hidden rounded-panel relief md:grid-cols-[1.1fr_1fr]">
       <div class="self-center p-6 sm:p-10 lg:p-14">
-        <h2 id="rating-title" class="flex items-center gap-3"><Star size={44} stroke-width={1.75} class="flex-none text-amber" aria-hidden="true" /><span class="display text-6xl">{business.google.rating}</span><span class="text-lg font-semibold leading-snug">out of 5 from<br />{business.google.reviewCount} Google reviews</span></h2>
+        <h2 id="rating-title" class="flex items-center gap-3"><Star size={44} stroke-width={1.75} class="flex-none text-amber" aria-hidden="true" /><span class="display pr-2 text-8xl italic">{business.google.rating}</span><span class="text-lg font-semibold leading-snug">out of 5 from<br />{business.google.reviewCount} Google reviews</span></h2>
         <p class="mt-4 max-w-[46ch] text-ivory-2">That was the score on {business.google.checkedOn}. It is a small number of reviews, so read them yourself.</p>
         <a href={business.google.url} target="_blank" rel="noopener" class="btn btn-ghost-dark mt-6">Read the Reviews on Google<ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" /></a>
       </div>
@@ -93,7 +93,7 @@ const label = (name: string) => name.replace('The road to ', '');
     <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-group>
       {stops.map((d) => (
         <li>
-          <a href={maps.routeTo(d.mapsQuery)} target="_blank" rel="noopener" class="tile h-[210px] sm:h-[260px]">
+          <a href={maps.routeTo(d.mapsQuery)} target="_blank" rel="noopener" class="tile h-[230px] sm:h-[380px]">
             <Photo name={d.photo} sizes="(min-width: 1024px) 310px, 50vw" class="h-full w-full object-cover" />
             <span class="veil"><span class="display d3">{label(d.name)}<span class="sr-only">, route from our desk on Google Maps</span></span><ArrowUpRight size={20} stroke-width={1.75} class="flex-none" aria-hidden="true" /></span>
           </a>

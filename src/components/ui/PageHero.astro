@@ -1,14 +1,14 @@
 ---
-/** Inner page hero. Dark photo, title bottom-left, optional actions in the slot. */
+/** Inner page hero. Full photo with a large title low on the left, optional actions in the slot. */
 import Photo from './Photo.astro';
 import type { PhotoKey } from '../../data/photos';
-interface Props { title: string; lead?: string; photo: PhotoKey; crumbs?: { label: string; href?: string }[]; tall?: boolean }
-const { title, lead, photo, crumbs = [], tall = false } = Astro.props;
+interface Props { title: string; lead?: string; photo: PhotoKey; crumbs?: { label: string; href?: string }[] }
+const { title, lead, photo, crumbs = [] } = Astro.props;
 ---
-<section class:list={['relative isolate flex items-end overflow-hidden bg-pine-950 text-ivory', tall ? 'min-h-[70svh]' : 'min-h-[44svh] lg:min-h-[52svh]']}>
+<section class="page-hero relative isolate flex items-end overflow-hidden bg-pine-950 text-ivory">
   <div class="absolute inset-0 -z-20"><Photo name={photo} sizes="100vw" widths={[640, 960, 1440, 1920]} eager class="drift h-full w-full object-cover" /></div>
-  <div class="absolute inset-0 -z-10 bg-pine-950/55" style="background:linear-gradient(to top, rgb(10 42 32 / .94), rgb(10 42 32 / .5) 60%, rgb(10 42 32 / .7))"></div>
-  <div class="wrap pb-12 pt-32 lg:pb-16">
+  <div class="scrim absolute inset-0 -z-10"></div>
+  <div class="wrap pb-10 pt-32 lg:pb-16">
     {crumbs.length > 0 && (
       <nav aria-label="Breadcrumb" class="mb-4 text-sm text-ivory">
         <ol class="flex flex-wrap gap-x-2">
@@ -16,12 +16,24 @@ const { title, lead, photo, crumbs = [], tall = false } = Astro.props;
         </ol>
       </nav>
     )}
-    <h1 class="display d1 slant hero-in max-w-[16ch]">{title}</h1>
-    {lead && <p class="lead hero-in mt-5 max-w-[52ch]" style="animation-delay:.1s">{lead}</p>}
-    <div class="hero-in mt-8 flex flex-wrap gap-3 empty:hidden" style="animation-delay:.2s"><slot /></div>
+    <h1 class="display d1 slant hero-in max-w-[15ch]">{title}</h1>
+    <div class="foot">
+      {lead && <p class="lead hero-in max-w-[46ch]" style="animation-delay:.1s">{lead}</p>}
+      <div class="hero-in flex flex-wrap gap-3 empty:hidden" style="animation-delay:.2s"><slot /></div>
+    </div>
   </div>
 </section>
 <style>
+  .page-hero { min-height: 56svh; }
+  .scrim { background: linear-gradient(to top, rgb(10 42 32 / .95), rgb(10 42 32 / .62) 55%, rgb(10 42 32 / .5)); }
+  .foot { display: grid; gap: 24px; margin-top: 18px; }
+  @media (min-width: 1024px) {
+    .page-hero { min-height: min(72svh, 720px); }
+    .scrim { background: linear-gradient(to top, rgb(10 42 32 / .92), rgb(10 42 32 / .5) 42%, rgb(10 42 32 / .1) 75%), linear-gradient(to right, rgb(10 42 32 / .62), transparent 70%), linear-gradient(to bottom, rgb(10 42 32 / .6), transparent 24%); }
+    /* Text left, actions right, on one line under the title */
+    .foot { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 48px; margin-top: 24px; }
+    .foot > :last-child { max-width: 34rem; }
+  }
   .hero-in { animation: hero-in .7s var(--ease-road) both; }
   @keyframes hero-in { from { opacity: 0; transform: translateY(20px); } }
 </style>

@@ -5,7 +5,7 @@ import { whatsappUrl } from '../../lib/enquiry';
 import Photo from '../ui/Photo.astro';
 import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
 ---
-<section aria-labelledby="cta-title" class="relative isolate flex min-h-[340px] items-center overflow-hidden bg-pine-950 text-ivory lg:min-h-[400px]">
+<section aria-labelledby="cta-title" class="relative isolate flex min-h-[440px] items-center overflow-hidden bg-pine-950 text-ivory lg:min-h-[620px]">
   <div class="absolute inset-0 -z-20"><Photo name="cta" sizes="(min-width: 768px) 115vw, 200vw" widths={[640, 960, 1440, 1920, 2560]} class="drift h-full w-full object-cover" /></div>
   <div class="scrim absolute inset-0 -z-10"></div>
   <div class="wrap py-14">
@@ -17,7 +17,7 @@ import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
   </div>
 </section>
 <style>
-  .title { font-size: clamp(1.9rem, 1rem + 4.2vw, 4.25rem); line-height: 1.1; }
+  .title { font-size: clamp(2.25rem, 1rem + 6vw, 7rem); line-height: 1; }
   @media (max-width: 639px) { .scrim { background: rgb(10 42 32 / .72) !important; } }
-  .scrim { background: linear-gradient(to right, rgb(10 42 32 / .88), rgb(10 42 32 / .5) 55%, rgb(10 42 32 / .15)); }
+  .scrim { background: linear-gradient(to right, rgb(10 42 32 / .8), rgb(10 42 32 / .4) 55%, rgb(10 42 32 / .1)), linear-gradient(to top, var(--color-pine-950), transparent 45%); }
 </style>
