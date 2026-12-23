@@ -48,7 +48,7 @@ const searchSchema = z.object({
   location: z.string().check(z.minLength(1, 'Choose a pickup location')),
   ...rentalDates,
 });
-const bookingSchema = z.object({ name, phone, email, vehicle: z.string().check(z.minLength(1, 'Choose a vehicle')), ...rentalDates, message });
+const bookingSchema = z.object({ name, phone, email, vehicle: z.string().check(z.minLength(1, 'Choose a vehicle')), location: z.optional(z.string()), place: z.optional(z.string()), ...rentalDates, message });
 const adventureSchema = z.object({
   activity: z.string().check(z.minLength(1, 'Choose an activity')),
   date: date('Choose a date'),
@@ -76,14 +76,21 @@ export const validateAdventure = (raw: Record<string, string>) =>
 
 const lines = (...l: (string | false | undefined)[]) => l.filter(Boolean).join('\n');
 
-/** `vehicle` is the display name, not the slug. */
-export const bookingMessage = (d: BookingInput) =>
+export const pickupPlaces = [{ value: 'shop', label: 'Our shop, Mayakund' }, { value: 'other', label: 'Somewhere else, ask us' }];
+
+const when = (date?: string, time?: string) => date && (time ? `${formatDate(date)}, ${formatTime(time)}` : formatDate(date));
+
+/** From the form, or straight from the trip ticket with whatever is filled in. `vehicle` and `place` are display names, not keys. */
+export const bookingMessage = (d: Partial<BookingInput>) =>
   lines(
     `Hello ${business.name}, I'd like to rent a vehicle in Rishikesh.`, ' ',
-    `Vehicle: ${d.vehicle}`,
-    `Pickup: ${formatDate(d.pickupDate)}, ${formatTime(d.pickupTime)}`,
-    `Return: ${formatDate(d.returnDate)}, ${formatTime(d.returnTime)}`,
-    `Name: ${d.name}`, `Phone: ${d.phone}`,
+    d.vehicle && `Vehicle: ${d.vehicle}`,
+    d.pickupDate && `Pickup: ${when(d.pickupDate, d.pickupTime)}`,
+    d.returnDate && `Return: ${when(d.returnDate, d.returnTime)}`,
+    d.location === 'shop' && 'Pickup place: your shop in Mayakund',
+    d.location === 'other' && 'Pickup place: somewhere else, to agree with you',
+    d.place && `Riding to: ${d.place}`,
+    d.name && `Name: ${d.name}`, d.phone && `Phone: ${d.phone}`,
     d.email && `Email: ${d.email}`, d.message && `Note: ${d.message}`, ' ',
     'Is it available, and what are the rent and deposit?',
   );

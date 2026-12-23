@@ -2,22 +2,23 @@
 /** General advice that holds for any rental. Shop policies stay out until the owner confirms them. */
 import { FileText, HardHat, IdCard, ShieldCheck, Video } from '@lucide/astro';
 import type { VehicleType } from '../../data/vehicles';
-interface Props { type: VehicleType }
+interface Props { type: VehicleType; /** true where BikeCheck follows, which covers the brakes, tyres and lights. */ checkFollows?: boolean }
+const { checkFollows = false } = Astro.props;
 const items = [
   { icon: IdCard, t: 'The Right Licence', d: Astro.props.type === 'bike' ? 'It has to cover a motorcycle with gears. A car or gearless-only licence does not.' : 'It has to cover a gearless scooter or a motorcycle. A car licence alone does not.' },
   { icon: FileText, t: 'Terms in Writing', d: 'Agree the rent, the deposit and how much fuel to return with. A WhatsApp message is enough.' },
   { icon: ShieldCheck, t: 'Brakes, Tyres, Lights', d: 'Squeeze both brakes, look at the tread, then try the lights, indicators and horn.' },
   { icon: Video, t: 'Film a Walk-Around', d: 'One slow video of every side, the fuel gauge and any old scratches, before you leave.' },
   { icon: HardHat, t: 'A Helmet Each', d: 'Rider and passenger both wear one, strapped. Ask for two when you send your dates.' },
-];
+].filter((i) => !(checkFollows && i.icon === ShieldCheck));
 ---
 <section class="section bg-paper-2" aria-labelledby="before-title">
   <div class="wrap">
     <h2 id="before-title" class="display d2">Before You Rent</h2>
-    <p class="mt-1 text-ink-2">Five checks worth making wherever you rent in Rishikesh.</p>
-    <ul class="ruled mt-8 gap-x-8 sm:grid-cols-2 lg:grid-cols-5" data-reveal-group>
+    <p class="mt-1 text-ink-2">{items.length === 5 ? 'Five checks' : 'Four things'} worth {items.length === 5 ? 'making' : 'settling'} wherever you rent in Rishikesh.</p>
+    <ul class:list={['ruled mt-8 gap-x-8 sm:grid-cols-2', items.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4']} data-reveal-group>
       {items.map((i) => (
-        <li class="flex gap-4 sm:max-lg:last:col-span-2 lg:block">
+        <li class:list={['flex gap-4 lg:block', items.length === 5 && 'sm:max-lg:last:col-span-2']}>
           <i.icon size={32} stroke-width={1.5} class="flex-none text-amber" aria-hidden="true" />
           <div>
             <h3 class="display d3 lg:mt-3">{i.t}</h3>

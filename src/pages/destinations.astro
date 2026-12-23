@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import Photo from '../components/ui/Photo.astro';
+import WhereTo from '../components/vehicles/WhereTo.astro';
 import { destinations } from '../data/destinations';
 import { maps } from '../data/business';
 import { breadcrumbSchema } from '../lib/schema';
@@ -15,6 +16,8 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Destinations', href: '/d
   schema={[breadcrumbSchema(Astro.site!, crumbs)]}
 >
   <PageHero title="Explore Rishikesh" lead="Seven places to ride to, from the ghats in town to the gorge road north." photo="ram-jhula" crumbs={[{ label: 'Home', href: '/' }, { label: 'Destinations' }]} />
+
+  <WhereTo />
 
   <section class="section" aria-labelledby="places-title">
     <div class="wrap">

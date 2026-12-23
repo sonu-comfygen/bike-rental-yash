@@ -1,0 +1,157 @@
+---
+/**
+ * "Touch the bike": seven things a renter can look at before riding away, on a drawing whose parts answer when touched.
+ * General advice to the rider. It says nothing about how our own vehicles are kept.
+ * Without JavaScript it is the drawing and the seven notes in full.
+ */
+import { ArrowRight, Check } from '@lucide/astro';
+import BikeDrawing from './BikeDrawing.astro';
+type Spot = [number, number];
+const parts: { id: string; name: string; note: string; pin: Spot; to: Spot }[] = [
+  { id: 'lights', name: 'Lights and Horn', pin: [104, 138], to: [205, 194], note: 'Switch them on and walk round: headlight, tail light, all four indicators. Press each brake and see the tail light brighten. Then sound the horn.' },
+  { id: 'mirrors', name: 'Mirrors', pin: [196, 58], to: [258, 74], note: 'Sit on the bike first, then turn both until you see the road behind you and not your elbows. They should stay where you leave them.' },
+  { id: 'clutch', name: 'Clutch and Levers', pin: [418, 78], to: [346, 164], note: 'Pull the clutch with your left hand. It should move smoothly and spring back by itself, with nothing bent and nothing loose.' },
+  { id: 'fuel', name: 'Fuel', pin: [522, 138], to: [428, 202], note: 'See how much is in the tank and take a photo of the gauge if there is one. Agree how much to return it with.' },
+  { id: 'brakes', name: 'Brakes', pin: [100, 252], to: [152, 344], note: 'Squeeze the front lever, press the rear pedal. Both should feel firm. Try them once more at walking pace before you join the road.' },
+  { id: 'tyres', name: 'Tyres', pin: [336, 506], to: [262, 432], note: 'Look for tread all the way round, and for cuts or nails. Press each tyre hard with your thumb. If it gives easily, ask for air.' },
+  { id: 'chain', name: 'Chain', pin: [492, 506], to: [528, 394], note: 'Engine off, hands clear. Look for rust, and for a chain that hangs loose between the two toothed wheels.' },
+];
+/** Percent of the drawing, whose viewBox is 56 20 692 532. */
+const place = ([x, y]: Spot) => `left:${(((x - 56) / 692) * 100).toFixed(2)}%;top:${(((y - 20) / 532) * 100).toFixed(2)}%`;
+---
+<section id="bike-check" class="relief check" aria-labelledby="check-title" data-check>
+  <div class="wrap grid-check">
+    <div class="intro">
+      <h2 id="check-title" class="display d2">Before You Ride Away</h2>
+      <p class="mt-1 max-w-[44ch] text-ivory-2"><span class="with-js">Touch the bike. </span>Seven things to look at on any rented bike, here or anywhere.</p>
+    </div>
+
+    <div class="stage">
+      <BikeDrawing leaders={parts.map((p) => ({ id: p.id, from: p.pin, to: p.to }))} />
+      {parts.map((p, i) => (
+        <button type="button" class="pin" style={place(p.pin)} data-pin={p.id} aria-label={p.name} aria-current={i === 0 ? 'true' : undefined}>
+          <span class="disc display"><span class="num">{i + 1}</span><Check class="tick" size={20} stroke-width={3} aria-hidden="true" /></span>
+        </button>
+      ))}
+      <ol class="road" aria-hidden="true">{parts.map((p) => <li data-dash={p.id}></li>)}</ol>
+    </div>
+
+    <div class="card-side">
+      <ol class="notes">
+        {parts.map((p, i) => (
+          <li data-note={p.id} data-on={i === 0 ? '' : undefined}>
+            <h3 class="display part"><span class="text-amber">{i + 1}</span> {p.name}</h3>
+            <p class="mt-2 max-w-[46ch]">{p.note}</p>
+            <button type="button" class="btn btn-ghost-dark with-js mt-4" data-tick aria-pressed="false"><Check size={18} stroke-width={2.5} aria-hidden="true" /><span data-tick-text>Tick Off</span><span class="sr-only"> {p.name}</span></button>
+          </li>
+        ))}
+      </ol>
+      <div class="end-note" data-note="ride" tabindex="-1">
+        <h3 class="display part">That Is the Whole Check</h3>
+        <p class="mt-2 max-w-[46ch]">Do the same on the bike you are handed. If anything feels wrong, say so before you leave.</p>
+        <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a href="/contact#enquiry" data-carry class="btn btn-primary">Ask for a Bike<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
+          <button type="button" data-again class="link">Start Again</button>
+        </div>
+      </div>
+    </div>
+    <p class="sr-only" role="status" data-say></p>
+  </div>
+</section>
+<style>
+  .check { padding-block: 32px 48px; }
+  .grid-check { display: grid; }
+  .stage { position: relative; margin: 14px -8px 0; }
+  .pin { position: absolute; display: grid; width: 48px; height: 48px; margin: -24px 0 0 -24px; place-items: center; }
+  .disc { display: grid; width: 34px; height: 34px; place-items: center; border: 1.5px solid var(--color-ivory); border-radius: 50%; background: var(--color-pine-900); font-size: 1.0625rem; font-weight: 600; line-height: 1; transition: background-color .2s, color .2s, transform .35s var(--ease-road); }
+  .pin:hover .disc { background: var(--color-pine-700); }
+  .pin[aria-current] .disc { border-color: var(--color-amber); background: var(--color-amber); color: var(--color-ink); transform: scale(1.14); }
+  .pin:focus-visible { outline-color: var(--color-amber); border-radius: 50%; }
+  .disc > * { grid-area: 1 / 1; }
+  .disc :global(.tick) { opacity: 0; }
+  .pin[data-done] :global(.tick) { opacity: 1; }
+  .pin[data-done] .num { opacity: 0; }
+  .pin[data-done]:not([aria-current]) .disc { background: var(--color-ivory); color: var(--color-pine-900); }
+  /* The road under the wheels: one dash for each part ticked */
+  .road { position: absolute; inset: auto 2% 12.6%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2%; }
+  .road li { height: 4px; border-radius: 2px; background: rgb(255 250 242 / .25); }
+  .road li::after { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--color-amber); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-road); }
+  .road li[data-done]::after { transform: none; }
+  .card-side { margin-top: 12px; }
+  .part { font-size: 1.75rem; line-height: 1.15; }
+  .notes { display: grid; gap: 24px; }
+  .end-note { outline: none; }
+  :global(html:not(.js)) :is(.pin, .road, .with-js, .end-note) { display: none; }
+  /* One note at a time, all in the same place, so the page does not move between them */
+  :global(html.js) .card-side { display: grid; }
+  :global(html.js) .notes { display: contents; }
+  :global(html.js) [data-note] { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(10px); transition: opacity .1s, visibility 0s .1s; }
+  :global(html.js) [data-note][data-on] { visibility: visible; opacity: 1; transform: none; transition: opacity .3s .08s, transform .45s var(--ease-road) .08s; }
+  [data-tick][aria-pressed='true'] { background: var(--color-ivory); color: var(--color-ink); }
+  @media (min-width: 640px) and (max-width: 1023px) { .stage { max-width: 620px; margin-inline: auto; width: 100%; } }
+  @media (min-width: 1024px) {
+    .check { padding-block: 80px; }
+    .grid-check { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 8fr); column-gap: 56px; }
+    .stage { grid-area: 1 / 2 / 3 / 3; margin: 0; align-self: center; }
+    .card-side { align-self: center; margin-top: 24px; }
+    .part { font-size: 2.5rem; }
+    .card-side p { font-size: 1.125rem; }
+    .pin { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+    .disc { width: 44px; height: 44px; font-size: 1.25rem; }
+  }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-check]');
+    if (!root) return;
+    const bike = root.querySelector<SVGElement>('[data-drawing]')!;
+    const pins = [...root.querySelectorAll<HTMLButtonElement>('[data-pin]')];
+    const ids = pins.map((p) => p.dataset.pin!);
+    const names = Object.fromEntries(pins.map((p) => [p.dataset.pin!, p.getAttribute('aria-label')!]));
+    const note = (id: string) => root.querySelector<HTMLElement>(`[data-note="${id}"]`)!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const done = new Set<string>();
+
+    const show = (id: string) => {
+      // Touching the same part again plays it again
+      if (bike.dataset.active === id) { delete bike.dataset.active; bike.getBoundingClientRect(); }
+      bike.dataset.active = id;
+      root.querySelectorAll<HTMLElement>('[data-note]').forEach((n) => n.toggleAttribute('data-on', n.dataset.note === id));
+      pins.forEach((p) => { if (p.dataset.pin === id) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
+    };
+    const paint = () => {
+      for (const p of pins) {
+        const id = p.dataset.pin!;
+        const on = done.has(id);
+        p.toggleAttribute('data-done', on);
+        p.setAttribute('aria-label', on ? `${names[id]}, ticked off` : names[id]!);
+        note(id).querySelector('[data-tick]')!.setAttribute('aria-pressed', String(on));
+        note(id).querySelector('[data-tick-text]')!.textContent = on ? 'Ticked Off' : 'Tick Off';
+      }
+      // The road fills from the left, whatever order the parts are ticked in
+      root.querySelectorAll('[data-dash]').forEach((d, i) => d.toggleAttribute('data-done', i < done.size));
+    };
+    const speak = (id: string) => { say.textContent = `${names[id]}. ${note(id).querySelector('p')!.textContent}`; };
+
+    pins.forEach((p) => p.addEventListener('click', () => { show(p.dataset.pin!); speak(p.dataset.pin!); }));
+    // The drawing answers to touch as well; the numbered buttons are the way in for keyboards and screen readers
+    bike.addEventListener('click', (e) => {
+      const id = (e.target as Element).closest<SVGElement>('[data-p]')?.dataset.p?.split(' ')[0];
+      if (id) show(id);
+    });
+    ids.forEach((id, i) => note(id).querySelector('[data-tick]')!.addEventListener('click', () => {
+      if (done.delete(id)) { paint(); return; }
+      done.add(id);
+      paint();
+      const next = [...ids.slice(i + 1), ...ids.slice(0, i)].find((n) => !done.has(n));
+      show(next ?? 'ride');
+      if (next) { note(next).querySelector<HTMLElement>('[data-tick]')!.focus({ preventScroll: true }); speak(next); } else note('ride').focus({ preventScroll: true });
+    }));
+    root.querySelector('[data-again]')!.addEventListener('click', () => {
+      done.clear();
+      paint();
+      show(ids[0]!);
+      note(ids[0]!).querySelector<HTMLElement>('[data-tick]')!.focus({ preventScroll: true });
+    });
+  });
+</script>

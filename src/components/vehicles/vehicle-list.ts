@@ -4,6 +4,8 @@
  * Scroll reveals own the opacity of the card itself, so these animations only touch [data-card-body] inside it.
  * Native animations on purpose: they leave no inline styles, so a cancelled one cannot strand a card.
  */
+import { matchNeed, type Facts } from './need-search';
+
 const easing = 'cubic-bezier(0.22, 0.8, 0.24, 1)';
 const collator = new Intl.Collator('en', { numeric: true });
 
@@ -28,16 +30,37 @@ function setup(list: HTMLElement) {
   };
   const body = (card: HTMLElement) => card.querySelector<HTMLElement>('[data-card-body]') ?? card;
 
+  const facts = new Map(search ? cards.map((c) => [c, JSON.parse(c.dataset.facts!) as Facts]) : []);
+  const reasons = new Map<HTMLElement, string[]>();
+
   const matches = (card: HTMLElement) => {
     const d = card.dataset;
     if (filter !== 'all') {
       const [key = '', value] = filter.split('=');
       if (d[key] !== value) return false;
     }
-    const words = search?.value.trim().toLowerCase().split(/\s+/) ?? [];
-    if (!words.every((w) => d.name!.toLowerCase().includes(w))) return false;
+    if (search?.value.trim()) {
+      const { ok, why } = matchNeed(search.value, facts.get(card)!);
+      if (!ok) return false;
+      reasons.set(card, why);
+    }
     if (maxPrice?.value && !(d.price && +d.price <= +maxPrice.value)) return false;
     return true;
+  };
+
+  /** Nothing here, but the other listing has something: say which, with a link that repeats the search there. */
+  const offerOther = () => {
+    const bar = list.querySelector<HTMLElement>('[data-other]');
+    const line = empty?.querySelector<HTMLElement>('[data-elsewhere]');
+    if (!bar || !line) return;
+    const q = search?.value.trim() ?? '';
+    const found = q ? (JSON.parse(bar.dataset.otherFacts!) as Facts[]).filter((f) => matchNeed(q, f).ok).map((f) => f.name) : [];
+    line.hidden = !found.length;
+    if (!found.length) return;
+    line.querySelector('span')!.textContent = `${new Intl.ListFormat('en', { type: 'conjunction' }).format(found)} would fit.`;
+    const a = line.querySelector('a')!;
+    a.textContent = bar.dataset.other!.startsWith('/scooty') ? 'See the scooties' : 'See the bikes';
+    a.href = `${bar.dataset.other}?need=${encodeURIComponent(q)}`;
   };
 
   const order = () => {
@@ -66,7 +89,14 @@ function setup(list: HTMLElement) {
     const cells = sorted.map(cell);
     const current = [...grid.children].filter((el) => cells.includes(el as HTMLElement));
     if (cells.some((el, i) => el !== current[i])) grid.append(...cells);
-    sorted.forEach((c) => { cell(c).hidden = !matches(c); });
+    reasons.clear();
+    sorted.forEach((c) => {
+      cell(c).hidden = !matches(c);
+      const why = c.querySelector<HTMLElement>('[data-why]');
+      if (!why) return;
+      why.querySelector('span')!.textContent = (reasons.get(c) ?? []).join('. ');
+      why.hidden = !reasons.get(c)?.length;
+    });
     grid.scrollTo({ left: 0, behavior: 'instant' });
     const shown = sorted.filter((c) => !cell(c).hidden);
 
@@ -75,6 +105,7 @@ function setup(list: HTMLElement) {
       count.textContent = shown.length ? `${shown.length} ${shown.length === 1 ? one : many}` : `No ${many}`;
     }
     if (empty) empty.hidden = shown.length > 0;
+    if (!shown.length) offerOther();
     list.dispatchEvent(new CustomEvent('vehicles:change', { detail: filter }));
     if (calm) return;
 
@@ -121,6 +152,9 @@ function setup(list: HTMLElement) {
   };
   document.addEventListener('vehicles:saved', syncSaved);
   syncSaved();
+  // Arrived from the other listing with a search
+  const need = new URLSearchParams(location.search).get('need');
+  if (search && need && !search.value) search.value = need.slice(0, 80);
   // The browser can restore field values on reload or back.
   if (search?.value || sort?.value || maxPrice?.value) update();
 }

@@ -6,7 +6,7 @@ interface Props { names: PhotoKey[]; vehicle: string; sizes: string }
 const { names, vehicle, sizes } = Astro.props;
 ---
 <div data-gallery>
-  <div class="stage card">
+  <div data-stage class="stage card">
     {names.map((n, i) => (
       <div data-slide class="slide" data-on={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
         <Photo name={n} sizes={sizes} widths={[480, 768, 1080, 1440]} eager={i === 0} class="h-full w-full object-cover" />

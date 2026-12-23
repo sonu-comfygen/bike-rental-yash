@@ -11,8 +11,12 @@ Target: the Mr. Yash reference UI supplied by the owner (desktop and phone mock-
 - **Icons:** Lucide line icons, stroke 1.75. Orange line icons in the stats strip, Why Choose and booking steps.
 - **Photos:** real, openly licensed photos from `src/data/photos.ts`. The ZIP crops are low-resolution AI concepts and are not published.
 - **Truth:** the reference contains sample figures (100+ vehicles, 4.8 from 500+, 5,000+ travellers, 24/7 support, prices, named reviews, email, phone, video). None are used. Only facts in `src/data` appear.
-- **Scroll moments:** hero mist, ride banner opening to full width, the bike on How It Works, the river road on /destinations. Keep it to these.
+- **Scroll moments:** hero mist, the ride banner (RIDE LIKE A LOCAL cut out of a white sheet with the river road moving behind it; you scroll in through the letters until the photo fills the screen, never pinned), the bike on How It Works, the river road on /destinations. Keep it to these.
 - **Scroll-linked CSS:** always write `--timeline: view(); animation-timeline: var(--timeline);`. With a plain value the production CSS minifier folds it into the `animation` shorthand, which browsers reject. Check these in `npm run preview`, not only in dev.
 - **Motion:** `data-reveal`, `data-reveal-group`, `.drift`, `.arrow`, hero zoom and word reveal, card photo zoom, chips and lightbox transitions. Transform, opacity and clip-path only. Reduced motion respected.
+- **Trip ticket:** ivory ticket with an orange stub and punched notches, in the header on every page once a date, vehicle or pickup place is chosen. Opened, its tear line is a dashed road and the bike moves along it as the trip fills in. It stays in the header so it never covers the page or the tab bar. It says "an enquiry, not a booking yet".
+- **Bike check:** `BikeDrawing.astro` is our own line drawing of a plain roadster, left side, no maker's badge. Ivory lines on green, the touched part turns orange and does its job once (lamp, lever, wheels, chain). Each tick fills one dash of the road under it. On /bike-rentals only; there is no scooty drawing yet.
+- **Where to go:** the suggestion stands on a green road sign in front of the photo. No distances or times on it.
+- **Ride photo:** only the vehicle photo that was clicked grows into the main photo of its page, and shrinks back on return (`src/scripts/ride-photo.ts`).
 - **Mobile:** own layout. Bottom tab bar (Home, Book, Chat, Call), 2-up compact vehicle cards, drawer menu. From 320px, touch targets 44px, no horizontal overflow.
 - **Copy:** plain, no exclamation marks, no hype, no em dashes.

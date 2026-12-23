@@ -2,10 +2,10 @@
 /** Inner page hero. Full photo with a large title low on the left, optional actions in the slot. */
 import Photo from './Photo.astro';
 import type { PhotoKey } from '../../data/photos';
-interface Props { title: string; lead?: string; photo: PhotoKey; crumbs?: { label: string; href?: string }[] }
-const { title, lead, photo, crumbs = [] } = Astro.props;
+interface Props { title: string; lead?: string; photo: PhotoKey; crumbs?: { label: string; href?: string }[]; /** Listings: a low band once the visitor has dates, so the vehicles come sooner. */ shortWithDates?: boolean }
+const { title, lead, photo, crumbs = [], shortWithDates = false } = Astro.props;
 ---
-<section class="page-hero relative isolate flex items-end overflow-hidden bg-pine-950 text-ivory">
+<section data-short={shortWithDates ? '' : undefined} class="page-hero relative isolate flex items-end overflow-hidden bg-pine-950 text-ivory">
   <div class="absolute inset-0 -z-20"><Photo name={photo} sizes="100vw" widths={[640, 960, 1440, 1920]} eager class="drift h-full w-full object-cover" /></div>
   <div class="scrim absolute inset-0 -z-10"></div>
   <div class="wrap pb-10 pt-32 lg:pb-16">
@@ -34,6 +34,11 @@ const { title, lead, photo, crumbs = [] } = Astro.props;
     .foot { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 48px; margin-top: 24px; }
     .foot > :last-child { max-width: 34rem; }
   }
+  :global(html.has-dates) .page-hero[data-short] { min-height: 0; }
+  :global(html.has-dates) .page-hero[data-short] > .wrap { padding-block: 100px 20px; }
+  :global(html.has-dates) .page-hero[data-short] nav { margin-bottom: 4px; }
+  :global(html.has-dates) .page-hero[data-short] h1 { max-width: none; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem); }
+  :global(html.has-dates) .page-hero[data-short] .foot { display: none; }
   .hero-in { animation: hero-in .7s var(--ease-road) both; }
   @keyframes hero-in { from { opacity: 0; transform: translateY(20px); } }
 </style>

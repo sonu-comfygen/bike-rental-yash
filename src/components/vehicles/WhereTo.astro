@@ -1,0 +1,116 @@
+---
+/**
+ * Choose a place, get the kind of vehicle we already recommend for it, and why. The advice is `ride` in data/destinations.ts.
+ * A place without advice there says so and asks. The choice joins the visitor's trip. Without JavaScript every place is listed.
+ */
+import { ArrowRight, ArrowUp } from '@lucide/astro';
+import { destinations } from '../../data/destinations';
+import Photo from '../ui/Photo.astro';
+---
+<section id="where-to" class="section where bg-paper-2" aria-labelledby="where-title" data-where>
+  <div class="wrap grid-where">
+    <div>
+      <h2 id="where-title" class="display d2">Where Do You Want to Go?</h2>
+      <p class="mt-1 max-w-[46ch] text-ink-2">Pick a place and we will say which kind of ride suits it.</p>
+      <fieldset class="picks">
+        <legend class="sr-only">Place</legend>
+        {destinations.map((d) => <label class="chip"><input type="radio" name="place" value={d.photo} class="sr-only" />{d.name}</label>)}
+      </fieldset>
+    </div>
+    <ul class="signs">
+      {destinations.map((d, i) => (
+        <li data-sign={d.photo} data-on={i === 0 ? '' : undefined}>
+          <div class="scene"><Photo name={d.photo} alt="" sizes="(min-width: 1024px) 720px, 100vw" class="h-full w-full object-cover" /></div>
+          <div class="board">
+            <p class="name"><span class="display">{d.name}</span><ArrowUp size={36} stroke-width={3} aria-hidden="true" /></p>
+            <div class="advice">
+              <h3 class="display d3">{d.ride ? (d.ride.type === 'scooty' ? 'Take a Scooty' : 'Take a Geared Bike') : 'Ask Us About This One'}</h3>
+              <p class="mt-1">{d.ride ? d.ride.why : 'We have not written advice for this place yet. Send your dates and we will suggest a ride.'}</p>
+              {d.ride
+                ? <a href={`/${d.ride.type}-rentals?need=${encodeURIComponent(d.ride.need)}#fleet`} data-carry data-ride-type={d.ride.type} class="btn btn-primary mt-4">{d.ride.type === 'scooty' ? 'See Scooties That Fit' : 'See Bikes That Fit'}<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
+                : <a href="/contact#enquiry" data-carry class="btn btn-primary mt-4">Ask Us<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="sr-only" role="status" data-where-say></p>
+  </div>
+</section>
+<style>
+  .grid-where { display: grid; gap: 24px; }
+  /* relative: the hidden radios must scroll with their labels, or they widen the page */
+  .picks { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding: 0; border: 0; min-width: 0; }
+  .chip { cursor: pointer; }
+  .chip:has(:checked) { background: var(--color-amber); border-color: var(--color-amber); }
+  .chip:has(:focus-visible) { outline: 2px solid var(--color-rust); outline-offset: 2px; }
+  /* Phones: one swipeable row, so the answer stays on the same screen as the choice */
+  @media (max-width: 767px) {
+    .where { padding-top: 32px; }
+    .grid-where { gap: 16px; grid-template-columns: minmax(0, 1fr); }
+    .picks { flex-wrap: nowrap; margin: 12px -20px 0; padding: 4px 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .picks .chip { flex: none; padding-inline: 16px; }
+  }
+  :global(html:not(.js)) .picks { display: none; }
+  .signs { display: grid; gap: 40px; min-width: 0; }
+  :global(html.js) .signs > li { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .15s, visibility 0s .15s; }
+  :global(html.js) .signs > li[data-on] { visibility: visible; opacity: 1; transition: opacity .3s; }
+  .scene { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-panel); background: var(--color-sand); }
+  /* A green road sign with its white inner line, standing in front of the photo */
+  .board { position: relative; margin: -56px 12px 0; padding: 18px; border-radius: 14px; background: var(--color-pine-900); color: var(--color-ivory); box-shadow: inset 0 0 0 5px var(--color-pine-900), inset 0 0 0 7px var(--color-ivory), var(--shadow-panel); transform-origin: 50% 100%; }
+  .name { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 6px 12px; border-bottom: 2px solid var(--color-ivory); font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.75rem); line-height: 1.1; }
+  .name :global(svg) { flex: none; }
+  .advice { padding: 14px 6px 6px; }
+  .advice h3 { color: #ff9433; font-size: 1.375rem; }
+  @media (min-width: 1024px) {
+    .grid-where { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: center; }
+    .board { width: min(520px, 100% - 48px); margin: -190px 0 0 24px; padding: 24px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .signs > li[data-on] .board { animation: stand .5s var(--ease-road); }
+    :global(html.js) .signs > li[data-on] .name :global(svg) { animation: point .6s var(--ease-road) .1s backwards; }
+  }
+  @keyframes stand { from { transform: translateY(24px) scale(.97); } }
+  @keyframes point { from { transform: translateY(14px); opacity: 0; } }
+</style>
+<script>
+  import { getTrip, setTrip, type TripChange } from './trip-params';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-where]');
+    if (!root) return;
+    const radios = [...root.querySelectorAll<HTMLInputElement>('input[name=place]')];
+    const signs = [...root.querySelectorAll<HTMLElement>('[data-sign]')];
+    const show = (place: string) => {
+      radios.forEach((r) => { r.checked = r.value === place; });
+      // Keeps the chosen place in view in the sideways row, without moving the page
+      const row = root.querySelector<HTMLElement>('.picks')!;
+      const chip = radios.find((r) => r.checked)?.closest<HTMLElement>('.chip');
+      if (chip && row.scrollWidth > row.clientWidth) row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      signs.forEach((s) => s.toggleAttribute('data-on', s.dataset.sign === place));
+    };
+    const asked = getTrip().place;
+    const first = radios.some((r) => r.value === asked) ? asked! : radios[0]!.value;
+    show(first);
+    radios.forEach((r) => r.addEventListener('change', () => {
+      show(r.value);
+      setTrip({ place: r.value });
+      const sign = signs.find((s) => s.dataset.sign === r.value)!;
+      root.querySelector('[data-where-say]')!.textContent = `${sign.querySelector('h3')!.textContent}. ${sign.querySelector('.advice p')!.textContent}`;
+    }));
+    root.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest<HTMLElement>('.advice a');
+      if (!link) return;
+      const { vehicle } = getTrip();
+      const type = link.dataset.rideType;
+      // Following the advice names the place and, unless a model is already chosen, the kind of vehicle
+      setTrip({ place: link.closest<HTMLElement>('[data-sign]')!.dataset.sign, ...(type && (!vehicle || vehicle.startsWith('any-')) && { vehicle: `any-${type}` }) });
+    });
+    const follow = (e: Event) => {
+      if (!root.isConnected) { document.removeEventListener('trip:change', follow); return; }
+      const { trip, keys } = (e as TripChange).detail;
+      if (keys.includes('place') && trip.place) show(trip.place);
+    };
+    document.addEventListener('trip:change', follow);
+  });
+</script>

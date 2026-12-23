@@ -10,6 +10,7 @@ import Faqs from '../ui/Faqs.astro';
 import Photo from '../ui/Photo.astro';
 import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
 import BeforeYouRent from './BeforeYouRent.astro';
+import BikeCheck from './BikeCheck.astro';
 import ListingToolbar from './ListingToolbar.astro';
 import TripDates from './TripDates.astro';
 import VehicleGrid from './VehicleGrid.astro';
@@ -24,14 +25,14 @@ const { type, heading, intro, other, closing } = Astro.props;
 const items = vehicles.filter((v) => v.type === type);
 const noun = type === 'bike' ? 'bike' : 'scooty';
 ---
-<section id="fleet" class="section">
+<section id="fleet" class="section fleet">
   <div class="wrap">
     <TripDates />
-    <h2 class="display d2">{heading}</h2>
-    <p class="mt-1 max-w-[90ch]">{intro}</p>
+    <h2 class="display d2 fleet-title">{heading}</h2>
+    <p class="fleet-intro mt-1 max-w-[90ch]">{intro}</p>
     {!fleetConfirmed && <p class="mt-1 text-[.9375rem] text-ink-2">{fleetNotice}</p>}
     <div data-vehicle-list class="mt-6">
-      <ListingToolbar items={items} type={type} />
+      <ListingToolbar items={items} type={type} other={other.href} />
       <div class="mt-5">
         <VehicleGrid items={items}>
           {items.length % 4 === 3 && (
@@ -60,7 +61,8 @@ const noun = type === 'bike' ? 'bike' : 'scooty';
   </div>
 </section>
 
-<BeforeYouRent type={type} />
+<BeforeYouRent type={type} checkFollows={type === 'bike'} />
+{type === 'bike' && <BikeCheck />}
 
 <section class="section">
   <div class="wrap grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
@@ -86,6 +88,10 @@ const noun = type === 'bike' ? 'bike' : 'scooty';
   </div>
 </section>
 <style>
+  /* With dates chosen the visitor is past the introduction: the page title and the dates line say enough */
+  :global(html.has-dates) .fleet { padding-top: 20px; }
+  :global(html.has-dates) .fleet-intro { display: none; }
+  :global(html.has-dates) .fleet-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .band { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-panel); background: var(--color-pine-900); color: var(--color-ivory); }
   .band-photo { aspect-ratio: 16 / 9; overflow: hidden; }
   .band-text { padding: 20px 20px 24px; }

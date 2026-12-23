@@ -34,10 +34,10 @@ const related = vehicles.filter((o) => o.slug !== v.slug)
   description={`${v.confirmed ? `${v.name} rental in Rishikesh` : `Ask about a ${v.name} on rent in Rishikesh`}. ${v.summary}. ${v.engineCc} cc, ${v.automatic ? 'automatic' : v.transmission}. Send your dates for the rate.`}
   image={v.photos[0]} schema={[breadcrumbSchema(Astro.site!, crumbs)]} whatsappText={whatsappText} solidHeader
 >
-  <div class="wrap pt-[104px] lg:pt-[112px]">
+  <div data-page-vehicle={v.slug} class="wrap pt-[104px] lg:pt-[112px]">
     <nav aria-label="Breadcrumb" class="text-sm text-ink-2">
       <ol class="flex flex-wrap gap-x-2">
-        {crumbs.slice(0, -1).map((c) => <li class="flex items-center gap-2"><a href={c.href} class="py-2 underline-offset-4 hover:underline">{c.label}</a><span aria-hidden="true">/</span></li>)}
+        {crumbs.slice(0, -1).map((c) => <li class="flex items-center gap-2"><a href={c.href} data-carry class="py-2 underline-offset-4 hover:underline">{c.label}</a><span aria-hidden="true">/</span></li>)}
         <li class="py-2" aria-current="page">{v.name}</li>
       </ol>
     </nav>
@@ -59,11 +59,12 @@ const related = vehicles.filter((o) => o.slug !== v.slug)
             {money.map((m, i) => <div class:list={['flex items-baseline justify-between gap-6 py-2.5', i > 0 && 'border-t border-ink/10']}><dt class="text-ink-2">{m.k}</dt><dd class:list={['text-right font-semibold', i === 0 && 'font-display text-xl text-rust']}>{m.d}</dd></div>)}
           </dl>
           <div class="mt-4 flex flex-wrap gap-3">
-            <a href="#enquiry" class="btn btn-primary flex-1 whitespace-nowrap">Book Now<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
+            <a href="#enquiry" data-choose={v.slug} class="btn btn-primary flex-1 whitespace-nowrap">Book Now<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></a>
             <a href={whatsappUrl(whatsappText)} target="_blank" rel="noopener" class="btn btn-ghost flex-1 whitespace-nowrap"><WhatsAppIcon size={18} />Ask on WhatsApp</a>
           </div>
         </div>
         <p class="mt-4 text-sm text-ink-2">{v.confirmed ? 'The photo shows the model and may not be the exact vehicle you ride.' : 'Example model. The photo shows the model, not our exact vehicle. Ask us what is on the stand for your dates.'}</p>
+        {v.type === 'bike' && <a href="/bike-rentals#bike-check" class="link">What to check before you ride away</a>}
       </div>
     </div>
   </section>

@@ -1,0 +1,233 @@
+---
+/**
+ * Line drawing of a plain roadster seen from its left side, where the clutch and usually the chain are.
+ * No maker's badge and no particular model. Each [data-p] group is one part of the check and is animated from BikeCheck.
+ * Built on real proportions: wheel 200 units, wheelbase about two wheels, fork raked 25 degrees.
+ */
+const F = { x: 182, y: 372 };
+const R = { x: 592, y: 372 };
+const at = (c: { x: number; y: number }, r: number, deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${(c.x + r * Math.cos(a)).toFixed(1)} ${(c.y + r * Math.sin(a)).toFixed(1)}`;
+};
+/** Crossed spokes, as laced on a real wheel: hub end and rim end sit a few degrees apart. */
+const spokes = (c: { x: number; y: number }, hub: number) =>
+  Array.from({ length: 18 }, (_, i) => i * 20).map((d) => `M${at(c, hub, d + (d % 40 ? 34 : -34))}L${at(c, 76, d)}`).join('');
+/** Short marks just inside the tyre edge. */
+const tread = (c: { x: number; y: number }) => Array.from({ length: 36 }, (_, i) => i * 10).map((d) => `M${at(c, 99, d)}L${at(c, 92, d + 3)}`).join('');
+const arc = (c: { x: number; y: number }, r: number, from: number, to: number) => `M${at(c, r, from)}A${r} ${r} 0 0 1 ${at(c, r, to)}`;
+const teeth = (c: { x: number; y: number }, r: number, n: number) => Array.from({ length: n }, (_, i) => (i * 360) / n).map((d) => `M${at(c, r - 5, d)}L${at(c, r, d)}`).join('');
+const S = { x: 470, y: 366 };
+/** A block between two radii and two angles, for things that follow a wheel. */
+const block = (c: { x: number; y: number }, r1: number, r2: number, from: number, to: number) =>
+  `M${at(c, r1, from)}L${at(c, r2, from)}A${r2} ${r2} 0 0 1 ${at(c, r2, to)}L${at(c, r1, to)}A${r1} ${r1} 0 0 0 ${at(c, r1, from)}Z`;
+/** Where each numbered button sits, and the part its line runs to. The buttons themselves are in BikeCheck. */
+interface Props { leaders: { id: string; from: [number, number]; to: [number, number] }[] }
+const { leaders } = Astro.props;
+---
+<svg viewBox="56 20 692 532" data-drawing data-active="lights" class="bike" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="bk-beam" x1="1" x2="0"><stop stop-color="#ffd9a8" stop-opacity=".75" /><stop offset="1" stop-color="#ffd9a8" stop-opacity="0" /></linearGradient>
+    <clipPath id="bk-tank"><path d="M291 226C286 197 309 177 352 175C398 173 428 194 446 224C404 238 330 240 291 226Z" /></clipPath>
+    <clipPath id="bk-chain"><path d="M466 325H596V412H466Z" /></clipPath>
+  </defs>
+
+  <ellipse class="shade" cx="388" cy="474" rx="318" ry="7" />
+  <path data-beam class="beam" d="M202 196L0 118V336L202 226Z" />
+
+  <!-- Far side of the bike: right-hand fork leg, header pipe -->
+  <path class="thin" d="M276 176L191 360" />
+
+  <!-- Rear wheel -->
+  <g data-p="tyres">
+    <g class="wheel">
+      <circle class="tyre" cx={R.x} cy={R.y} r="100" /><path class="fine" d={tread(R)} />
+      <circle class="hole" cx={R.x} cy={R.y} r="80" /><circle class="thin" cx={R.x} cy={R.y} r="75" />
+      <path class="fine" d={spokes(R, 20)} />
+    </g>
+  </g>
+  <!-- Front wheel -->
+  <g data-p="tyres">
+    <g class="wheel">
+      <circle class="tyre" cx={F.x} cy={F.y} r="100" /><path class="fine" d={tread(F)} />
+      <circle class="hole" cx={F.x} cy={F.y} r="80" /><circle class="thin" cx={F.x} cy={F.y} r="75" />
+      <path class="fine" d={spokes(F, 18)} />
+    </g>
+  </g>
+
+  <!-- Frame: cradle, seat rail, mudguard stay -->
+  <path class="tube" d="M282 214L322 398Q328 416 348 416H452Q470 416 474 398L486 338L462 236" />
+  <path class="tube" d="M300 232L446 236L640 226" />
+  <path class="tube" d="M486 338L560 232" />
+
+  <!-- Header pipe sweeps under the engine to the far side -->
+  <path class="line body" d="M356 262C332 258 322 276 324 300L334 378Q340 408 366 412H398V398H376Q356 396 352 376L342 302C340 284 346 276 358 278Z" />
+
+  <!-- Engine: crankcase, gearbox, finned barrel, head -->
+  <path class="line body" d="M356 330Q352 408 402 408H462Q500 404 500 368Q500 340 474 332L452 322H372Q358 322 356 330Z" />
+  <path class="line body" d="M362 324L368 264H436L444 324Z" />
+  <path class="fine" d="M359 312H449M360 302H448M361 292H446M363 282H444M364 272H442" />
+  <path class="line body" d="M364 264Q360 246 376 244H430Q446 246 442 264Z" />
+  <path class="line body" d="M382 244L386 236H420L424 244" />
+  <circle class="line body" cx="400" cy="366" r="29" /><circle class="fine" cx="400" cy="366" r="20" /><path class="fine" d="M388 366H412" />
+  <path class="fine" d="M436 344Q444 372 436 398" />
+  <!-- Carburettor and air box, side cover -->
+  <path class="line body" d="M444 272H462L466 296H446Z" />
+  <path class="line body" d="M470 250H540Q532 300 498 314H480Q464 300 470 250Z" /><path class="fine" d="M482 262H526Q518 292 496 302H488Q478 290 482 262Z" />
+
+  <!-- Swingarm, chain, sprockets -->
+  <path class="line body" d="M484 359L590 364A8 8 0 0 1 590 380L484 375A8 8 0 0 1 484 359Z" />
+  <g data-p="chain">
+    <g clip-path="url(#bk-chain)">
+      <path class="rail" d="M458 350L604 340M458 382L604 404" />
+      <path class="links up" d="M446 350.8L616 339.2" /><path class="links down" d="M446 380.2L616 405.8" />
+    </g>
+    <g class="cog"><circle class="line body" cx={R.x} cy={R.y} r="32" /><path class="fine" d={teeth(R, 37, 24)} /><circle class="fine" cx={R.x} cy={R.y} r="20" /></g>
+    <g class="cog"><circle class="line body" cx={S.x} cy={S.y} r="16" /><path class="fine" d={teeth(S, 20, 12)} /></g>
+    <circle class="line body" cx={S.x} cy={S.y} r="4" />
+    <path class="hit" d="M450 332H622V412H450Z" />
+  </g>
+  <circle class="line body" cx={R.x} cy={R.y} r="10" /><circle class="fine" cx={R.x} cy={R.y} r="4" />
+
+  <!-- Rear shock: spring between seat rail and swingarm -->
+  <path class="line body" d="M556 236L566 234L582 352L572 354Z" />
+  <path class="fine" d="M554 252L571 258M556 264L573 270M557 276L574 282M559 288L576 294M561 300L578 306M562 312L579 318M564 324L581 330" />
+
+  <!-- Rear mudguard, tail light -->
+  <path class="line" d={arc(R, 113, 232, 338)} />
+  <path class="line" d={arc(R, 121, 240, 338)} />
+  <path class="line" d={`M${at(R, 113, 338)}L${at(R, 121, 338)}`} />
+  <g data-p="lights brakes"><path data-tail class="tail body" d={block(R, 123, 139, -42, -31)} /></g>
+
+  <!-- Seat -->
+  <path class="line body seat" d="M438 216Q466 226 500 218Q530 204 576 204Q622 204 640 214Q646 224 634 230Q580 226 540 232L470 242Q444 240 438 216Z" />
+  <path class="fine" d="M450 230Q492 232 532 220Q580 214 632 221" />
+
+  <!-- Tank -->
+  <g data-p="fuel">
+    <path class="line tank" d="M291 226C286 197 309 177 352 175C398 173 428 194 446 224C404 238 330 240 291 226Z" />
+    <g clip-path="url(#bk-tank)"><path class="petrol" d="M270 206Q300 200 330 206T390 206T450 206T510 206V260H270Z" /></g>
+    <path class="line empty" d="M291 226C286 197 309 177 352 175C398 173 428 194 446 224C404 238 330 240 291 226Z" />
+    <path class="fine" d="M312 216Q318 194 350 191Q386 190 408 212" />
+    <path class="line body cap" d="M362 177V170Q362 166 367 166H389Q394 166 394 170V178Z" />
+    <path class="hit" d="M288 160H448V244H288Z" />
+  </g>
+
+  <!-- Fork, front mudguard -->
+  <path class="line" d={arc(F, 111, 220, 318)} /><path class="line" d={arc(F, 119, 220, 318)} />
+  <path class="line" d={`M${at(F, 111, 220)}L${at(F, 119, 220)}M${at(F, 111, 318)}L${at(F, 119, 318)}`} />
+  <path class="fine" d={`M190 350L${at(F, 111, 236)}`} />
+  <g data-p="brakes">
+    <g class="disc"><circle class="line body" cx={F.x} cy={F.y} r="46" /><circle class="fine" cx={F.x} cy={F.y} r="27" />
+      <g class="dots">{Array.from({ length: 12 }, (_, i) => at(F, 37, i * 30).split(' ')).map(([x, y]) => <circle cx={x} cy={y} r="2.4" />)}</g></g>
+    <path class="hit" d="M128 318H252V426H128Z" />
+  </g>
+  <path class="line body" d="M175 368L213 285L228 292L190 376Z" />
+  <path class="line body" d="M216 284L266 172L280 178L229 291Z" />
+  <circle class="line body" cx={F.x} cy={F.y} r="11" /><circle class="fine" cx={F.x} cy={F.y} r="4" />
+  <g data-p="brakes"><path class="line body caliper" d={block(F, 33, 57, -46, 6)} /></g>
+  <!-- Yokes and headstock -->
+  <path class="line body" d="M256 188L290 202L286 213L251 199Z" />
+  <path class="line body" d="M262 168L294 181L291 190L258 177Z" />
+
+  <!-- Headlight -->
+  <g data-p="lights">
+    <path class="line body" d="M204 184Q250 176 252 206Q250 238 204 230Z" />
+    <path data-glass class="line glass" d="M204 184Q194 207 204 230Q214 207 204 184Z" />
+    <circle class="line body blink" cx="246" cy="236" r="9" />
+    <path class="hit" d="M180 170H262V250H180Z" />
+  </g>
+  <path class="line body" d="M246 164Q256 152 270 158L266 172L246 174Z" />
+
+  <!-- Bar, grip, mirror, clutch lever -->
+  <path class="tube" d="M274 172Q272 138 294 136L312 138" />
+  <g transform="translate(-6 -14)">
+  <g data-p="mirrors">
+    <path class="line" d="M300 149Q302 120 290 104" />
+    <g class="glass-turn"><path class="line body" d="M262 84Q262 70 280 68L304 70Q316 74 314 88Q312 102 296 104L276 104Q262 100 262 84Z" /><path class="fine glint" d="M274 92L286 78M286 94L298 79" /></g>
+    <path class="hit" d="M250 56H326V130H250Z" />
+  </g>
+  <path class="line grip" d="M314 145L362 152Q368 156 365 163L312 158Z" />
+  <path class="fine" d="M326 147L324 159M336 149L334 160M346 150L344 161" />
+  <g data-p="clutch">
+    <path class="line body" d="M298 143H314V160H298Z" />
+    <path class="line lever" d="M304 162Q312 176 330 176L364 181" />
+    <path class="hit" d="M300 138H376V190H300Z" />
+  </g>
+  </g>
+
+  <!-- Footrest and gear lever -->
+  <path class="line body" d="M458 401H484Q488 401 488 405T484 409H458Z" />
+  <path class="line" d="M458 396L404 392" /><path class="line body" d="M394 387H406V397H394Z" />
+
+  <g class="leaders">{leaders.map((l) => <g data-p={l.id}><path class="lead" d={`M${l.from.join(" ")}L${l.to.join(" ")}`} /><circle class="end" cx={l.to[0]} cy={l.to[1]} r="4" /></g>)}</g>
+</svg>
+<style>
+  .bike { display: block; width: 100%; height: auto; overflow: visible; --part: var(--color-ivory); }
+  .bike :is(path, circle, ellipse) { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .bike :is(.line, .tube, .tyre, .hole, .tail) { stroke: var(--part); stroke-width: 1.9px; }
+  .bike .tube { stroke-width: 4.5px; }
+  .bike :is(.thin, .fine) { stroke: var(--part); stroke-width: 1px; opacity: .62; }
+  .bike .body { fill: #17503f; }
+  .bike .tyre { fill: #072018; }
+  .bike .hole { fill: #0f3d2e; }
+  .bike .tank { fill: #22705a; }
+  .bike .seat { fill: #0a2a20; }
+  .bike .grip { fill: #0a2a20; }
+  .bike .lever { stroke-width: 3.5px; }
+  .bike .glass { fill: rgb(255 217 168 / .16); }
+  .bike .dots circle { fill: var(--part); opacity: .7; }
+  .bike .shade { fill: rgb(0 0 0 / .28); }
+  .bike .beam { fill: url(#bk-beam); opacity: 0; }
+  .bike .rail { stroke: var(--part); stroke-width: 1px; opacity: .5; }
+  .bike .links { stroke: var(--part); stroke-width: 4px; stroke-dasharray: 7 5; stroke-linecap: butt; vector-effect: none; }
+  .bike .petrol { fill: var(--color-amber); opacity: 0; }
+  .bike .hit { fill: transparent; }
+  .bike .lead { stroke: var(--part); stroke-width: 1px; opacity: .75; }
+  .bike .end { fill: var(--part); }
+  /* Touches pass through the plain parts to whatever checkable part lies under them */
+  .bike > :not([data-p]) { pointer-events: none; }
+  .bike [data-p] { cursor: pointer; pointer-events: auto; }
+  .bike .leaders [data-p] { pointer-events: none; }
+  @media (max-width: 767px) { .bike :is(.line, .tyre, .hole, .tail) { stroke-width: 1.5px; } .bike .tube { stroke-width: 2.75px; } .bike .lever { stroke-width: 2.5px; } .bike :is(.thin, .fine) { stroke-width: .75px; } }
+
+  /* The part being looked at turns orange. "ride" is the finished check. */
+  .bike[data-active='lights'] [data-p~='lights'], .bike[data-active='mirrors'] [data-p~='mirrors'], .bike[data-active='clutch'] [data-p~='clutch'], .bike[data-active='fuel'] [data-p~='fuel'],
+  .bike[data-active='brakes'] [data-p~='brakes'], .bike[data-active='tyres'] [data-p~='tyres'], .bike[data-active='chain'] [data-p~='chain'] { --part: #ff9433; }
+  .bike .beam, .bike .petrol, .bike .glass, .bike .tail, .bike .blink { transition: opacity .3s, fill .3s; }
+  .bike:is([data-active='lights'], [data-active='ride']) .beam { opacity: 1; }
+  .bike:is([data-active='lights'], [data-active='ride']) .glass { fill: #ffe3bf; }
+  .bike:is([data-active='lights'], [data-active='brakes']) .tail { fill: #ff5a36; }
+  .bike[data-active='lights'] .blink { fill: var(--color-amber); }
+  .bike[data-active='fuel'] .petrol { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bike :is(.wheel, .cog, .disc, .glass-turn, .cap) { transform-box: fill-box; transform-origin: center; }
+    .bike .lever { transform-box: view-box; transform-origin: 304px 162px; }
+    .bike[data-active='lights'] .beam { animation: flick .5s steps(1, end); }
+    .bike[data-active='lights'] .blink { animation: blink .8s steps(1, end) 5; }
+    .bike[data-active='mirrors'] .glass-turn { animation: turn 1.5s var(--ease-road); }
+    .bike[data-active='clutch'] .lever { animation: pull 1s ease-in-out 2; }
+    .bike[data-active='fuel'] .petrol { animation: fill 1.3s var(--ease-road); }
+    .bike[data-active='fuel'] .cap { animation: lift 1.3s var(--ease-road); }
+    .bike[data-active='brakes'] .caliper { animation: grip .9s ease-in-out 2; }
+    .bike[data-active='brakes'] .tail { animation: press .9s ease-in-out 2; }
+    .bike[data-active='tyres'] .wheel { animation: spin 2.4s cubic-bezier(.3, .1, .2, 1); }
+    .bike[data-active='chain'] .cog { animation: cog 1.8s linear; }
+    .bike:is([data-active='chain'], [data-active='ride']) .up { animation: up .15s linear 12; }
+    .bike:is([data-active='chain'], [data-active='ride']) .down { animation: down .15s linear 12; }
+    .bike[data-active='ride'] :is(.wheel, .cog) { animation: spin 2.6s cubic-bezier(.3, .1, .2, 1); }
+  }
+  @keyframes flick { 0% { opacity: 0; } 20% { opacity: .8; } 35% { opacity: .15; } 60% { opacity: .9; } }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: .25; } }
+  @keyframes turn { 20% { transform: rotate(-9deg) scaleX(.86); } 60% { transform: rotate(5deg) scaleX(1.04); } }
+  @keyframes pull { 45%, 60% { transform: rotate(-13deg); } }
+  @keyframes fill { from { transform: translateY(56px); } }
+  @keyframes lift { 25%, 60% { transform: translateY(-13px) rotate(-3deg); } }
+  @keyframes grip { 40%, 65% { transform: translate(-7px, 2px); } }
+  @keyframes press { 0%, 100% { opacity: .35; } 40%, 65% { opacity: 1; } }
+  @keyframes spin { to { transform: rotate(-720deg); } }
+  @keyframes cog { to { transform: rotate(-110deg); } }
+  @keyframes up { to { transform: translate(-11.97px, .82px); } }
+  @keyframes down { to { transform: translate(11.87px, 1.79px); } }
+</style>

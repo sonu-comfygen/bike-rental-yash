@@ -35,7 +35,7 @@ const order = [...places.keys()].slice(1).concat(0);
           <p class="mt-3 max-w-[40ch] lg:text-lg">{d.summary}</p>
           <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href={maps.routeTo(d.mapsQuery)} target="_blank" rel="noopener" class="btn btn-primary"><Navigation size={18} stroke-width={1.75} aria-hidden="true" />Explore Location<span class="sr-only">: {d.name}, route in Google Maps</span></a>
-            <a href={`/destinations#${d.photo}`} class="link">Details<span class="sr-only"> about {d.name}</span></a>
+            <a href={`/destinations?place=${d.photo}#where-to`} class="link">What to Ride<span class="sr-only">: {d.name}</span></a>
           </div>
         </div>
       ))}

@@ -1,10 +1,10 @@
 ---
-/** Six reasons as a ruled list beside one tall photo. Every line repeats something the site already states. */
+/** Six reasons as a ruled list beside one tall photo. `sizes` is the width of the whole landscape photo, which is cropped to a tall box.  Every line repeats something the site already states. */
 import { ReceiptIndianRupee, CalendarCheck, Headset, MapPinned, MountainSnow, Wrench } from '@lucide/astro';
 import Photo from '../ui/Photo.astro';
 import { business } from '../../data/business';
 const reasons = [
-  { icon: Wrench, t: 'Well-Maintained Vehicles', d: 'Check the brakes, lights and tyres with us before you ride.' },
+  { icon: Wrench, t: 'Well-Maintained Vehicles', d: 'Check the brakes, lights and tyres with us before you ride.', href: '/bike-rentals#bike-check' },
   { icon: ReceiptIndianRupee, t: 'Affordable Pricing', d: 'You hear the rent and the deposit before you agree to anything.' },
   { icon: CalendarCheck, t: 'Easy Booking', d: 'Send your dates on WhatsApp. We reply, then you confirm.' },
   { icon: MapPinned, t: 'Local Assistance', d: 'Our desk is in Mayakund, on the road that follows the Ganga.' },
@@ -14,7 +14,7 @@ const reasons = [
 ---
 <section aria-labelledby="why-title" class="section">
   <div class="wrap why">
-    <div class="photo" data-reveal="clip"><Photo name="lakshman-jhula" sizes="(min-width: 1024px) 520px, 100vw" class="drift h-full w-full object-cover" /></div>
+    <div class="photo" data-reveal="clip"><Photo name="lakshman-jhula" sizes="(min-width: 1024px) 1130px, 115vw" widths={[640, 960, 1440, 1920]} class="drift h-full w-full object-cover" /></div>
     <div>
       <h2 id="why-title" class="display d2">Why Choose Mr. Yash?</h2>
       <div data-reveal="wipe" class="mt-1 w-40 lg:w-64">
@@ -24,7 +24,7 @@ const reasons = [
         {reasons.map((r) => (
           <li>
             <r.icon size={30} stroke-width={1.5} class="flex-none text-amber" aria-hidden="true" />
-            <div><h3 class="display d3">{r.t}</h3><p class="mt-1 text-ink-2">{r.d}</p></div>
+            <div><h3 class="display d3">{r.t}</h3><p class="mt-1 text-ink-2">{r.href ? <a href={r.href} class="underline underline-offset-4 hover:text-ink">{r.d}</a> : r.d}</p></div>
           </li>
         ))}
       </ul>

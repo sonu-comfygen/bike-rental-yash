@@ -130,6 +130,9 @@ h2.d2 + p { margin-top: .75rem; }
 /* Page transitions: old page leaves left a little, new one arrives from the right. */
 @keyframes page-out { to { opacity: 0; transform: translateX(-12px); } }
 @keyframes page-in { from { opacity: 0; transform: translateX(16px); } }
+/* The clicked vehicle photo grows into the large one, see scripts/ride-photo.ts */
+::view-transition-group(ride-photo) { animation-duration: .5s; animation-timing-function: var(--ease-road); overflow: clip; border-radius: 18px; }
+::view-transition-old(ride-photo), ::view-transition-new(ride-photo) { width: 100%; height: 100%; object-fit: cover; }
 /* Bottom tab bar on phones */
 @media (max-width: 767px) { body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
 .bg-pine-950 :focus-visible, .bg-pine-900 :focus-visible { outline-color: var(--color-amber); }

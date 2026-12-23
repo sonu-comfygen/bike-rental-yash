@@ -28,11 +28,10 @@ export function clearOnFix(form: HTMLFormElement, validate: () => Errors) {
   form.addEventListener('change', recheck);
 }
 
-/** Prefill named fields from the query string (vehicle, activity, dates). Never put personal details in URLs. */
-export function prefill(form: HTMLFormElement, allowed: string[]) {
-  const q = new URLSearchParams(location.search);
+/** Fill named fields from the query string, or from the given values such as the trip. Never put personal details in URLs. */
+export function prefill(form: HTMLFormElement, allowed: string[], values: Record<string, string | undefined> = Object.fromEntries(new URLSearchParams(location.search))) {
   for (const key of allowed) {
-    const value = q.get(key);
+    const value = values[key];
     const el = form.elements.namedItem(key);
     if (!value || !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement)) continue;
     if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === value)) continue;
@@ -40,9 +39,6 @@ export function prefill(form: HTMLFormElement, allowed: string[]) {
   }
   syncDatePlaceholders(form);
 }
-
-/** Date params shared by the search panel, listings, vehicle links and the booking form. */
-export const DATE_KEYS = ['pickupDate', 'pickupTime', 'returnDate', 'returnTime'];
 
 /** Keeps the drawn date placeholder in step, including after prefill, reset and back navigation. */
 export function syncDatePlaceholders(root: ParentNode = document) {

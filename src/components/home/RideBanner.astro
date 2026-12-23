@@ -1,32 +1,65 @@
 ---
-/** Photo that opens from a framed card to the full width of the screen as you scroll to it. */
+/**
+ * The words are cut out of a white sheet with the road behind them. As you scroll you go in through the letters
+ * until the photo fills the screen, and the headline settles on it. Not pinned: the page keeps moving throughout.
+ * Where scroll-linked CSS is missing, or motion is unwelcome, it is simply the photo with the headline on it.
+ */
 import { ArrowRight } from '@lucide/astro';
 import Photo from '../ui/Photo.astro';
 ---
 <section aria-labelledby="ride-title" class="ride">
-  <div class="frame">
-    <div class="absolute inset-0"><Photo name="ganga-road" sizes="100vw" widths={[640, 960, 1440, 1920]} class="drift h-full w-full object-cover" /></div>
-    <div class="scrim absolute inset-0"></div>
-  </div>
-  <div class="wrap relative text-center">
+  <div class="road absolute inset-0 -z-10"><Photo name="ganga-road" sizes="(min-width: 768px) 130vw, 240vw" widths={[640, 960, 1440, 1920]} class="h-full w-full object-cover" /></div>
+  <div class="scrim absolute inset-0 -z-10"></div>
+  <div class="words wrap relative text-center">
     <h2 id="ride-title" class="display slant title">Ride, Explore &amp; Discover Rishikesh <span class="text-amber">Like a Local</span></h2>
     <a href="/destinations" class="group mt-8 inline-flex min-h-12 items-center gap-4 text-left font-semibold">
       <span class="grid size-16 flex-none place-items-center rounded-full bg-ivory text-ink transition duration-300 group-hover:scale-110 group-hover:bg-amber"><ArrowRight size={26} stroke-width={2} aria-hidden="true" /></span>
       <span class="text-lg">See where to ride<span class="block text-[.9375rem] font-normal">Places and routes from our shop</span></span>
     </a>
   </div>
+  <div class="sheet" aria-hidden="true"><p class="display slant cut">Ride <br class="md:hidden" />like <br class="max-md:hidden" />a <br class="md:hidden" />local</p></div>
 </section>
+<script>
+  // The letters are empty until the photo is there, so fetch it well before the browser's own lazy loading would
+  const banner = document.querySelector('.ride');
+  const photo = banner?.querySelector('img');
+  if (banner && photo) {
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      photo.loading = 'eager';
+      near.disconnect();
+    }, { rootMargin: '300% 0px' });
+    near.observe(banner);
+  }
+</script>
 <style>
-  .ride { position: relative; isolation: isolate; display: grid; min-height: 76svh; align-items: center; padding-block: 96px; color: var(--color-ivory); }
-  .frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--color-pine-900); }
+  .ride { position: relative; isolation: isolate; display: grid; min-height: 76svh; align-items: center; overflow: hidden; padding-block: 96px; background: var(--color-pine-900); color: var(--color-ivory); }
   .scrim { background: linear-gradient(to top, rgb(10 42 32 / .8), rgb(10 42 32 / .52)); }
   .title { max-width: 17ch; margin-inline: auto; font-size: clamp(2.25rem, 1rem + 5.4vw, 6rem); line-height: 1.02; text-wrap: balance; }
+  .sheet { display: none; }
+  /* Black letters on white, laid over with "screen": white stays white, black lets the photo through */
+  .cut { color: #000; font-size: min(34vw, 23svh); line-height: 1; text-align: center; }
+  @media (max-width: 767px) { .ride { min-height: 64svh; } }
+  @media (min-width: 768px) { .cut { font-size: min(21vw, 37svh); line-height: .98; } }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .ride { view-timeline: --ride; }
-      .frame { animation: open linear both; --timeline: --ride; animation-timeline: var(--timeline); animation-range: entry 25% cover 48%; }
+      .sheet { position: absolute; inset: -2px; display: grid; place-items: center; background: #fff; mix-blend-mode: screen; pointer-events: none; transform-origin: var(--in, 50% 50%); }
+      .sheet, .scrim, .words, .road { --timeline: --ride; animation-timeline: var(--timeline); }
+      .sheet { animation: through linear both; animation-timeline: var(--timeline); animation-range: cover 38% cover 56%; }
+      .scrim, .words { animation: arrive linear both; animation-timeline: var(--timeline); animation-range: cover 49% cover 57%; }
+      .road { animation: ride linear both; animation-timeline: var(--timeline); animation-range: cover 0% cover 100%; }
+      /* Phones cut the sides off the photo, so there it is wider than the screen and slides from the road to the town */
+      @media (max-width: 767px) {
+        .road { right: auto; width: 170%; animation-name: ride-phone; }
+        .road :global(img) { object-position: 0 50% !important; }
+      }
+      .words:focus-within { animation: none; }
     }
   }
-  @keyframes open { from { clip-path: inset(9% 11% round 28px); } to { clip-path: inset(0 0 round 0px); } }
-  @media (max-width: 767px) { .ride { min-height: 64svh; } @keyframes open { from { clip-path: inset(5% 5% round 24px); } to { clip-path: inset(0 0 round 0px); } } }
+  @keyframes through { 0% { transform: none; opacity: 1; } 45% { transform: scale(1.7); opacity: 1; } 65% { transform: scale(2.9); opacity: .9; } 100% { transform: scale(7); opacity: 0; } }
+  @keyframes arrive { from { opacity: 0; } }
+  /* Starts on the road at the left edge of the photo and follows it out over the river */
+  @keyframes ride { from { transform: scale(1.5) translate(16%, -15%); } to { transform: scale(1.06) translate(0, 2%); } }
+  @keyframes ride-phone { from { transform: none; } to { transform: translateX(-40%); } }
 </style>

@@ -1,7 +1,9 @@
 ---
-/** Bike and scooty enquiry. Prefills vehicle and dates from the query string. */
+/** Bike and scooty enquiry. Starts from the visitor's trip and writes changes back to it, except name, phone, email and message. */
 import { ArrowRight } from '@lucide/astro';
 import { vehicles } from '../../data/vehicles';
+import { destinations } from '../../data/destinations';
+import { pickupPlaces } from '../../lib/enquiry';
 import Field from './Field.astro';
 import EnquiryResult from './EnquiryResult.astro';
 interface Props { vehicle?: string; idPrefix?: string }
@@ -10,27 +12,42 @@ const id = (n: string) => `${idPrefix}-${n}`;
 const options = [...vehicles.map((v) => ({ value: v.slug, label: v.name })), { value: 'any-bike', label: 'Any bike' }, { value: 'any-scooty', label: 'Any scooty' }];
 ---
 <div data-booking-root>
-  <form data-booking-form novalidate class="grid gap-5 sm:grid-cols-2">
-    <Field class="sm:col-span-2" id={id('vehicle')} name="vehicle" label="Vehicle" options={options} placeholder="Choose a vehicle" value={vehicle} />
+  <form data-booking-form data-fixed={vehicle} novalidate class="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-x-3 gap-y-5 sm:grid-cols-2 sm:gap-x-5">
+    <Field class="col-span-2 sm:col-span-1" id={id('vehicle')} name="vehicle" label="Vehicle" options={options} placeholder="Choose a vehicle" value={vehicle} />
+    <Field class="col-span-2 sm:col-span-1" id={id('location')} name="location" label="Pickup place" options={pickupPlaces} value="shop" />
+    <div data-going hidden class="col-span-2 -my-1 flex min-h-11 items-center justify-between gap-4 text-[.9375rem]">
+      <p>Riding to <strong class="font-semibold" data-going-name></strong></p>
+      <button type="button" data-going-off class="min-h-11 flex-none font-semibold underline underline-offset-4">Remove<span class="sr-only"> place</span></button>
+      <input type="hidden" name="place" data-place-names={JSON.stringify(Object.fromEntries(destinations.map((d) => [d.photo, d.name])))} />
+    </div>
+    <p data-elsewhere hidden class="col-span-2 -mt-2 text-sm text-ink-2">We have to agree another place with you first. Say where in the message.</p>
     <Field id={id('pickupDate')} name="pickupDate" label="Pickup date" type="date" />
     <Field id={id('pickupTime')} name="pickupTime" label="Pickup time" type="time" value="10:00" />
     <Field id={id('returnDate')} name="returnDate" label="Return date" type="date" />
     <Field id={id('returnTime')} name="returnTime" label="Return time" type="time" value="10:00" />
-    <Field id={id('name')} name="name" label="Full name" placeholder="Your full name" autocomplete="name" />
-    <Field id={id('phone')} name="phone" label="Mobile number" placeholder="98765 43210" type="tel" autocomplete="tel" inputmode="tel" />
-    <Field class="sm:col-span-2" id={id('email')} name="email" label="Email" placeholder="name@example.com" type="email" autocomplete="email" optional />
-    <Field class="sm:col-span-2" id={id('message')} name="message" label="Message" placeholder="Pickup elsewhere, second helmet, questions" type="textarea" optional />
-    <div class="sm:col-span-2">
+    <Field class="max-sm:col-span-2" id={id('name')} name="name" label="Full name" placeholder="Your full name" autocomplete="name" />
+    <Field class="max-sm:col-span-2" id={id('phone')} name="phone" label="Mobile number" placeholder="98765 43210" type="tel" autocomplete="tel" inputmode="tel" />
+    <Field class="col-span-2" id={id('email')} name="email" label="Email" placeholder="name@example.com" type="email" autocomplete="email" optional />
+    <Field class="col-span-2" id={id('message')} name="message" label="Message" placeholder="Pickup elsewhere, second helmet, questions" type="textarea" optional />
+    <div class="col-span-2">
       <button type="submit" disabled class="btn btn-primary w-full sm:w-auto">Send enquiry<ArrowRight size={18} stroke-width={1.75} class="arrow" aria-hidden="true" /></button>
       <p class="mt-3 text-sm text-ink-2">This opens WhatsApp with your details filled in. It is an enquiry, not a confirmed booking.</p>
     </div>
   </form>
   <EnquiryResult />
 </div>
+<style>
+  /* Phones: date and time share a row. Tapping anywhere in the box opens the picker, so the small icon can go */
+  @media (max-width: 420px) {
+    form :global(:is(input[type='date'], input[type='time'])) { position: relative; padding-inline: 12px 6px; }
+    form :global(input::-webkit-calendar-picker-indicator) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  }
+</style>
 <script>
   import { bookingMessage, validateBooking } from '../../lib/enquiry';
   import { nowInRishikesh } from '../../lib/dates';
-  import { clearOnFix, DATE_KEYS, prefill, readForm, showErrors } from '../../scripts/form';
+  import { getTrip, setTrip, TRIP_KEYS, type Trip, type TripChange } from '../vehicles/trip-params';
+  import { clearOnFix, prefill, readForm, showErrors } from '../../scripts/form';
   import { showResult } from '../../scripts/enquiry-result';
 
   document.addEventListener('astro:page-load', () => {
@@ -40,10 +57,39 @@ const options = [...vehicles.map((v) => ({ value: v.slug, label: v.name })), { v
       const ret = form.elements.namedItem('returnDate') as HTMLInputElement;
       const select = form.elements.namedItem('vehicle') as HTMLSelectElement;
       pickup.min = nowInRishikesh().date;
-      prefill(form, ['vehicle', ...DATE_KEYS]);
-      const syncMin = () => { ret.min = pickup.value || pickup.min; };
-      syncMin();
-      pickup.addEventListener('change', syncMin);
+      const place = form.elements.namedItem('location') as HTMLSelectElement;
+      const elsewhere = form.querySelector<HTMLElement>('[data-elsewhere]')!;
+      const row = form.querySelector<HTMLElement>('[data-going]')!;
+      const goalInput = form.elements.namedItem('place') as HTMLInputElement;
+      const places = JSON.parse(goalInput.dataset.placeNames!) as Record<string, string>;
+      const goal = { name: () => { const n = places[goalInput.value]; row.hidden = !n; row.querySelector('[data-going-name]')!.textContent = n ?? ''; return n; } };
+      row.querySelector('[data-going-off]')!.addEventListener('click', () => { goalInput.value = ''; goal.name(); setTrip({ place: '' }, form); select.focus(); });
+      // On a vehicle's own page the form stays on that vehicle
+      const mine = TRIP_KEYS.filter((k) => !(k === 'vehicle' && form.dataset.fixed));
+      prefill(form, mine, { ...getTrip() });
+      const sync = () => { ret.min = pickup.value || pickup.min; elsewhere.hidden = place.value !== 'other'; goal.name(); };
+      sync();
+      const keep = () => {
+        const all = readForm(form);
+        setTrip(Object.fromEntries(TRIP_KEYS.map((k) => [k, all[k] ?? ''])), form);
+      };
+      form.addEventListener('change', (e) => {
+        sync();
+        if (TRIP_KEYS.includes((e.target as HTMLInputElement).name as keyof Trip)) keep();
+      });
+      const follow = (e: Event) => {
+        if (!form.isConnected) { document.removeEventListener('trip:change', follow); return; }
+        const { trip, keys, from } = (e as TripChange).detail;
+        if (from === form) return;
+        for (const k of mine) {
+          if (trip[k] || !keys.includes(k)) continue;
+          const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement;
+          el.value = el instanceof HTMLSelectElement ? (k === 'location' ? 'shop' : '') : (el.type === 'hidden' ? '' : el.defaultValue);
+        }
+        prefill(form, mine.filter((k) => keys.includes(k)), { ...trip });
+        sync();
+      };
+      document.addEventListener('trip:change', follow);
 
       const check = () => validateBooking(readForm(form));
       // Rendered disabled so a submit before this script runs cannot put personal details in the URL.
@@ -53,7 +99,9 @@ const options = [...vehicles.map((v) => ({ value: v.slug, label: v.name })), { v
         e.preventDefault();
         const r = check();
         showErrors(form, r.ok ? {} : r.errors);
-        if (r.ok) showResult(root, form, bookingMessage({ ...r.data, vehicle: select.selectedOptions[0]!.text }));
+        if (!r.ok) return;
+        keep();
+        showResult(root, form, bookingMessage({ ...r.data, vehicle: select.selectedOptions[0]!.text, place: goal.name() }));
       });
     });
   });

@@ -30,10 +30,12 @@ Upload `dist/` to any static host. Configure the host to serve `404.html` for mi
 | Name, phone, WhatsApp, address, map pin, hours, Google rating | `src/data/business.ts` |
 | Bikes and scooties | `src/data/vehicles.ts` |
 | Rafting, camping, bungee | `src/data/activities.ts` |
-| Places to ride | `src/data/destinations.ts` |
+| Places to ride, and which vehicle we suggest for each (`ride`) | `src/data/destinations.ts` |
 | Rental questions | `src/data/faqs.ts` |
 | Photos, alt text and credits | `src/data/photos.ts` |
 | Form checks and message wording | `src/lib/enquiry.ts` |
+| The visitor's saved trip (dates, vehicle, pickup place, where to ride) | `src/components/vehicles/trip-params.ts` |
+| Other words for the search, such as "uphill" for "hill" | `src/components/vehicles/need-search.ts` |
 | Colours, type, buttons | `src/styles/global.css` |
 | Privacy policy and terms | `src/pages/privacy-policy.astro`, `src/pages/terms.astro` |
 
@@ -75,6 +77,7 @@ In `src/data/business.ts`, change `rating`, `reviewCount` and `checkedOn` togeth
 - [ ] That 70789 54466 is on WhatsApp. Every form depends on it
 - [ ] The fleet. All current models are examples
 - [ ] Rent and deposit for each vehicle
+- [ ] The vehicle suggested for each place (`ride` in `src/data/destinations.ts`). Beatles Ashram has none yet
 - [ ] Documents, helmets, fuel and delivery (`policies`)
 - [ ] Rafting and camping operators, their licences, prices and durations
 - [ ] Whether bungee jumping is offered at all. It is not on the Google profile

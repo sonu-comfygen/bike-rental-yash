@@ -3,6 +3,7 @@ import { Menu, Phone } from '@lucide/astro';
 import { business, nav, telHref } from '../../data/business';
 import Logo from './Logo.astro';
 import MobileNavigation from './MobileNavigation.astro';
+import TripTicket from './TripTicket.astro';
 interface Props { solid?: boolean }
 const { solid = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -16,10 +17,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
         {nav.map((n) => <li><a href={n.href} class="nav-link" aria-current={isActive(n.href) ? 'page' : undefined}>{n.long ?? n.label}</a></li>)}
       </ul>
     </nav>
-    <div class="flex items-center gap-2 sm:gap-5">
-      <a href={telHref} class="hidden min-h-11 items-center gap-2 whitespace-nowrap font-semibold hover:underline min-[1400px]:flex"><Phone size={18} stroke-width={1.75} aria-hidden="true" />{business.phone.display}</a>
+    <div class="flex min-w-0 items-center gap-2 sm:gap-5">
+      <a href={telHref} data-phone class="hidden min-h-11 items-center gap-2 whitespace-nowrap font-semibold hover:underline min-[1400px]:flex"><Phone size={18} stroke-width={1.75} aria-hidden="true" />{business.phone.display}</a>
+      <TripTicket />
       <a href="/contact#enquiry" class="btn btn-primary !min-h-11 whitespace-nowrap !px-4 !py-2 max-sm:!hidden sm:!px-5">Book Now</a>
-      <button type="button" data-menu-open class="-mr-2 grid size-11 place-items-center xl:hidden" aria-label="Open menu" aria-haspopup="dialog"><Menu size={28} stroke-width={2} aria-hidden="true" /></button>
+      <button type="button" data-menu-open class="-mr-2 grid size-11 flex-none place-items-center xl:hidden" aria-label="Open menu" aria-haspopup="dialog"><Menu size={28} stroke-width={2} aria-hidden="true" /></button>
     </div>
   </div>
 </header>
@@ -33,6 +35,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     .site-header[data-solid]::before, .site-header[data-scrolled]::before { transform: none; }
   }
   .site-header[data-solid]::before, .site-header[data-scrolled]::before { opacity: 1; }
+  /* The trip ticket takes the phone number's place; the number stays in the footer and the contact links */
+  .site-header[data-trip-on] [data-phone] { display: none; }
   .nav-link { position: relative; display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; font-weight: 600; font-size: .9375rem; }
   .nav-link::after { content: ''; position: absolute; inset: auto 0 4px; height: 3px; background: var(--color-amber); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease-road); }
   .nav-link:hover::after, .nav-link[aria-current]::after { transform: scaleX(1); transform-origin: left; }

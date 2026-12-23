@@ -62,8 +62,17 @@ const back = { ...slide };
     <meta name="twitter:card" content="summary_large_image" />
     {[businessSchema(site), websiteSchema(site), ...schema].map((s) => <script is:inline type="application/ld+json" set:html={JSON.stringify(s).replace(/</g, '\\u003c')} />)}
     <script is:inline>
-      document.documentElement.classList.add('js');
-      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+      // Before first paint: "js" for reveals, "has-dates" so listings open short when the visitor already has dates
+      (() => { const mark = () => {
+        const c = document.documentElement.classList;
+        c.add('js');
+        let saved;
+        try { saved = JSON.parse(localStorage.getItem('trip') || '{}').pickupDate; } catch { /* storage blocked */ }
+        const date = new URLSearchParams(location.search).get('pickupDate') || saved || '';
+        c.toggle('has-dates', date >= new Date(Date.now() + 198e5).toISOString().slice(0, 10));
+      };
+      mark();
+      document.addEventListener('astro:after-swap', mark); })();
     </script>
     <PageTransition />
   </head>
@@ -77,6 +86,7 @@ const back = { ...slide };
     <WhatsAppButton text={whatsappText} />
     <script>
       import '../scripts/reveal';
+      import '../scripts/ride-photo';
       import { syncDatePlaceholders } from '../scripts/form';
       for (const type of ['input', 'change', 'astro:page-load']) document.addEventListener(type, () => syncDatePlaceholders());
       addEventListener('pageshow', () => syncDatePlaceholders());

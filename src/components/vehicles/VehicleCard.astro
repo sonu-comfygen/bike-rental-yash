@@ -3,7 +3,7 @@
  * One vehicle, laid out from its own width so it works two-up on a phone and four across on desktop.
  * [data-card-body] is for filter animations; the article's own opacity belongs to the scroll reveal.
  */
-import { ArrowRight, Engine, Fuel, Heart, Settings2 } from '@lucide/astro';
+import { ArrowRight, Check, Engine, Fuel, Heart, Settings2 } from '@lucide/astro';
 import { formatPrice, type Vehicle } from '../../data/vehicles';
 import Photo from '../ui/Photo.astro';
 interface Props { vehicle: Vehicle; sizes?: string; class?: string }
@@ -13,6 +13,7 @@ const href = `/vehicles/${v.slug}`;
 <article
   data-vehicle data-slug={v.slug} data-type={v.type} data-tier={v.tier} data-category={v.category} data-cc={v.engineCc}
   data-engine={Math.ceil(v.engineCc / 5) * 5} data-name={v.name} data-price={v.pricePerDay ?? undefined}
+  data-facts={JSON.stringify({ name: v.name, type: v.type, category: v.category, automatic: v.automatic, goodFor: v.goodFor, summary: v.summary })}
   class:list={['vehicle-card', className]}
 >
   <div data-card-body class="body card">
@@ -28,6 +29,7 @@ const href = `/vehicles/${v.slug}`;
         <li><Settings2 size={16} stroke-width={1.75} aria-hidden="true" />{v.automatic ? 'Automatic' : 'Manual'}</li>
         <li class="fuel"><Fuel size={16} stroke-width={1.75} aria-hidden="true" />{v.fuel}</li>
       </ul>
+      <p data-why hidden class="why"><Check size={16} stroke-width={2.5} aria-hidden="true" /><span></span></p>
       <div class="buy">
         <p class="price">{v.pricePerDay === null ? <span class="ask">Ask for rate</span> : <><span class="sum">{formatPrice(v.pricePerDay)}</span> / day</>}</p>
         <a href={`/contact?vehicle=${v.slug}#enquiry`} data-carry data-book class="btn btn-primary book">Book Now<span class="sr-only">, {v.name}</span><ArrowRight size={16} stroke-width={2} class="arrow" aria-hidden="true" /></a>
@@ -59,6 +61,9 @@ const href = `/vehicles/${v.slug}`;
   .specs li { display: inline-flex; align-items: center; gap: 5px; }
   .specs :global(svg) { display: none; flex: none; }
   .fuel { display: none !important; }
+  /* Why this vehicle came up in the search, in our own words */
+  .why { display: flex; gap: 6px; margin-bottom: 10px; font-size: .8125rem; font-weight: 600; line-height: 1.35; color: var(--color-rust); }
+  .why :global(svg) { flex: none; margin-top: 1px; }
   .buy { display: grid; gap: 8px; margin-top: auto; }
   .price { font-size: .875rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
   .sum, .ask { font-family: var(--font-display); font-weight: 650; color: var(--color-rust); }

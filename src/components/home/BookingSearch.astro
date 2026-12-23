@@ -2,7 +2,7 @@
 /** Quick booking panel. Works as a plain GET form without JS; with JS it validates and opens the right listing. */
 import { ArrowRight, Motorbike } from '@lucide/astro';
 import Field from '../forms/Field.astro';
-const locations = [{ value: 'shop', label: 'Our shop, Mayakund' }, { value: 'other', label: 'Somewhere else, ask us' }];
+import { pickupPlaces } from '../../lib/enquiry';
 const types = [{ value: 'bike', label: 'Bike' }, { value: 'scooty', label: 'Scooty' }];
 ---
 <section id="search" aria-labelledby="search-title" class="relative z-10 pt-3 md:-mt-9 md:pt-0">
@@ -15,8 +15,8 @@ const types = [{ value: 'bike', label: 'Bike' }, { value: 'scooty', label: 'Scoo
         <Field id="search-returnDate" name="returnDate" label="Return date" type="date" />
         <Field id="search-pickupTime" name="pickupTime" label="Pickup time" type="time" />
         <Field id="search-returnTime" name="returnTime" label="Return time" type="time" />
-        <Field class="full" id="search-location" name="location" label="Pickup location" options={locations} placeholder="Select location" />
-        <button type="submit" class="btn btn-primary full go">Check Availability<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></button>
+        <Field class="full" id="search-location" name="location" label="Pickup location" options={pickupPlaces} placeholder="Select location" />
+        <button type="submit" class="btn btn-primary full go">See What We Rent<ArrowRight size={18} stroke-width={2} class="arrow" aria-hidden="true" /></button>
       </div>
     </form>
   </div>
@@ -52,14 +52,39 @@ const types = [{ value: 'bike', label: 'Bike' }, { value: 'scooty', label: 'Scoo
   import { navigate } from 'astro:transitions/client';
   import { validateSearch } from '../../lib/enquiry';
   import { nowInRishikesh } from '../../lib/dates';
-  import { clearOnFix, DATE_KEYS, prefill, readForm, showErrors } from '../../scripts/form';
+  import { getTrip, setTrip, type TripChange } from '../vehicles/trip-params';
+  import { clearOnFix, prefill, readForm, showErrors } from '../../scripts/form';
+  const KEYS = ['pickupDate', 'pickupTime', 'returnDate', 'returnTime', 'location'] as const;
 
   document.addEventListener('astro:page-load', () => {
     const form = document.querySelector<HTMLFormElement>('[data-search-form]');
     if (!form) return;
     const pickup = form.elements.namedItem('pickupDate') as HTMLInputElement;
     const ret = form.elements.namedItem('returnDate') as HTMLInputElement;
-    prefill(form, ['type', ...DATE_KEYS, 'location']);
+    const type = form.elements.namedItem('type') as HTMLSelectElement;
+    const typeOf = (slug = '') => (slug.startsWith('any-') ? slug.slice(4) : document.querySelector<HTMLElement>(`[data-vehicle][data-slug="${CSS.escape(slug)}"]`)?.dataset.type);
+    const fill = () => { const trip = getTrip(); prefill(form, ['type', ...KEYS], { ...trip, type: typeOf(trip.vehicle) }); };
+    prefill(form, ['type']);
+    fill();
+    form.addEventListener('change', () => {
+      const all = readForm(form);
+      const { vehicle } = getTrip();
+      setTrip({
+        ...Object.fromEntries(KEYS.map((k) => [k, all[k] ?? ''])),
+        // A vehicle already chosen stays unless the visitor switches to the other kind
+        ...(type.value && type.value !== typeOf(vehicle) && { vehicle: `any-${type.value}` }),
+      }, form);
+    });
+    const follow = (e: Event) => {
+      if (!form.isConnected) { document.removeEventListener('trip:change', follow); return; }
+      const { trip, keys, from } = (e as TripChange).detail;
+      if (from === form) return;
+      for (const k of KEYS) if (keys.includes(k) && !trip[k]) (form.elements.namedItem(k) as HTMLInputElement).value = '';
+      if (!trip.vehicle) type.value = '';
+      fill();
+      syncMin();
+    };
+    document.addEventListener('trip:change', follow);
     const syncMin = () => {
       pickup.min = nowInRishikesh().date;
       ret.min = pickup.value > pickup.min ? pickup.value : pickup.min;
